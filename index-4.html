@@ -1,0 +1,3761 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gran Tour 2026">
+<meta name="theme-color" content="#e8ddd0">
+<meta name="description" content="Itinerario interactivo — Gran Tour Europeo 2026">
+<title>Gran Tour Europeo 2026</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Nunito:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f5efe6;
+  --surface: #fdf8f2;
+  --surface2: #ede5d8;
+  --gold: #b5822a;
+  --gold-light: #d4a044;
+  --teal: #2e86c1;
+  --red: #c0443a;
+  --green: #4a8c3f;
+  --text: #3b2e1e;
+  --muted: #9b7f60;
+  --border: rgba(181,130,42,0.3);
+  --radius: 16px;
+  --font-display: 'Outfit', sans-serif;
+  --font-body: 'Nunito', sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; font-family: var(--font-body); background: var(--bg); color: var(--text); overflow: hidden; }
+
+/* ── SPLASH / HEADER ── */
+#app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; max-width: 480px; margin: 0 auto; position: relative; background: var(--bg); }
+
+.app-header {
+  background: linear-gradient(160deg, #0a1828 0%, #0f2240 45%, #0a1220 100%);
+  padding: 0;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Decorative grid lines in header */
+.app-header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(201,168,76,0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(201,168,76,0.05) 1px, transparent 1px);
+  background-size: 28px 28px;
+  pointer-events: none;
+}
+
+/* Golden glow accent */
+.app-header::after {
+  content: '';
+  position: absolute;
+  top: -30px; left: 50%; transform: translateX(-50%);
+  width: 200px; height: 80px;
+  background: radial-gradient(ellipse, rgba(201,168,76,0.18) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.header-inner {
+  position: relative;
+  z-index: 1;
+  padding: 14px 18px 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.header-plane-icon {
+  width: 42px; height: 42px; border-radius: 12px;
+  background: linear-gradient(135deg, var(--gold) 0%, #a07830 100%);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.3rem; flex-shrink: 0;
+  box-shadow: 0 4px 14px rgba(201,168,76,0.35);
+}
+
+.header-text { flex: 1; min-width: 0; }
+.header-text h1 {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  color: var(--gold-light);
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.header-text p {
+  font-size: 0.65rem;
+  color: var(--muted);
+  margin-top: 2px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.header-countdown {
+  text-align: center; flex-shrink: 0;
+}
+.header-countdown-num {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  color: var(--gold);
+  line-height: 1;
+  font-weight: 700;
+}
+.header-countdown-label {
+  font-size: 0.55rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-top: 1px;
+}
+
+/* Route flags strip */
+.header-route {
+  position: relative; z-index: 1;
+  display: flex; align-items: center;
+  padding: 7px 18px 10px;
+  gap: 0;
+  overflow: hidden;
+}
+.header-route-flag {
+  font-size: 0.95rem;
+  display: flex; align-items: center; gap: 4px;
+  color: rgba(240,234,214,0.55);
+  font-size: 0.68rem;
+  flex-shrink: 0;
+}
+.header-route-flag span { font-size: 1rem; }
+.header-route-arrow {
+  color: rgba(201,168,76,0.4);
+  font-size: 0.6rem;
+  margin: 0 3px;
+  flex-shrink: 0;
+}
+.header-flag { font-size: 1rem; margin-right: 4px; }
+
+/* ── NAV ── */
+.bottom-nav {
+  background: #070e18;
+  border-top: 1px solid rgba(201,168,76,0.15);
+  flex-shrink: 0;
+  padding-bottom: max(env(safe-area-inset-bottom, 0px), 8px);
+}
+.nav-row {
+  display: flex;
+  border-bottom: none;
+}
+.nav-row:last-child { border-bottom: none; }
+.nav-btn {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 9px 4px 8px; gap: 5px; background: none; border: none; cursor: pointer;
+  color: #3d5068; font-family: var(--font-body); font-weight: 500;
+  transition: color 0.2s; position: relative; min-width: 0;
+}
+.nav-btn .nav-icon-wrap {
+  width: 36px; height: 28px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 10px;
+  transition: background 0.2s, transform 0.15s;
+}
+.nav-btn.active .nav-icon-wrap {
+  background: rgba(201,168,76,0.13);
+  transform: translateY(-1px);
+}
+.nav-btn .icon { font-size: 1.2rem; line-height: 1; display: block; }
+.nav-btn .nav-label { font-size: 0.58rem; line-height: 1; white-space: nowrap; letter-spacing: 0.03em; text-transform: uppercase; font-weight: 600; transition: color 0.2s; }
+.nav-btn.active { color: var(--gold); }
+.nav-btn.active .nav-label { color: var(--gold); }
+.nav-btn svg { stroke: currentColor; }
+/* Active dot indicator */
+.nav-btn.active::after {
+  content: '';
+  position: absolute;
+  bottom: 2px; left: 50%; transform: translateX(-50%);
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+/* ── CONTENT ── */
+.tab-content { flex: 1; overflow-y: auto; padding: 16px; display: none; }
+.tab-content.active { display: block; }
+
+/* ── CARDS ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0;
+  margin-bottom: 10px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* City-themed gradient top bar */
+.card-top-bar {
+  height: 4px;
+  width: 100%;
+}
+
+.card-body { padding: 14px 16px 12px; }
+
+.card-city { display: flex; align-items: flex-start; gap: 12px; }
+
+/* Big flag with glow */
+.city-flag {
+  font-size: 2.4rem;
+  flex-shrink: 0;
+  line-height: 1;
+  filter: drop-shadow(0 2px 8px rgba(0,0,0,0.4));
+}
+
+.city-info { flex: 1; min-width: 0; }
+.city-info h3 {
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  color: var(--gold-light);
+  margin-bottom: 2px;
+  line-height: 1.2;
+}
+.city-dates {
+  font-size: 0.72rem;
+  color: var(--teal);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 500;
+}
+.city-nights {
+  display: inline-block;
+  background: var(--surface2);
+  border-radius: 20px;
+  padding: 2px 10px;
+  font-size: 0.66rem;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+/* Stage number badge */
+.card-stage {
+  font-family: var(--font-display);
+  font-size: 0.65rem;
+  color: rgba(201,168,76,0.4);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  flex-shrink: 0;
+  text-align: right;
+  line-height: 1;
+}
+.card-stage-num {
+  font-size: 1.5rem;
+  color: rgba(201,168,76,0.18);
+  font-family: var(--font-display);
+  line-height: 1;
+  margin-top: -2px;
+}
+
+/* Card footer strip */
+.card-footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px 10px;
+  border-top: 1px solid rgba(201,168,76,0.08);
+  background: rgba(0,0,0,0.15);
+}
+.card-meta-pill {
+  display: flex; align-items: center; gap: 4px;
+  font-size: 0.67rem; color: var(--muted);
+  background: var(--surface2);
+  border-radius: 20px;
+  padding: 3px 9px;
+  flex-shrink: 0;
+}
+.card-see-more {
+  margin-left: auto;
+  font-size: 0.7rem;
+  color: var(--gold);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  display: flex; align-items: center; gap: 3px;
+  flex-shrink: 0;
+}
+
+.expand-btn { background: none; border: 1px solid var(--border); color: var(--muted); border-radius: 8px; padding: 4px 10px; font-size: 0.7rem; cursor: pointer; margin-top: 8px; transition: all 0.2s; }
+.expand-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+.detail-section { margin-top: 12px; border-top: 1px solid var(--border); padding-top: 12px; display: none; }
+.detail-section.open { display: block; }
+
+/* ── DESTINATION DETAIL PANEL ── */
+.dest-panel-overlay {
+  display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+  z-index: 300; align-items: flex-end; justify-content: center;
+}
+.dest-panel-overlay.open { display: flex; }
+.dest-panel {
+  background: var(--bg); width: 100%; max-width: 480px; max-height: 92vh;
+  border-radius: 24px 24px 0 0; overflow-y: auto; overflow-x: hidden;
+  transform: translateY(100%); transition: transform 0.35s cubic-bezier(.32,1,.56,1);
+}
+.dest-panel.open { transform: translateY(0); }
+.dest-panel-hero {
+  padding: 24px 20px 16px;
+  background: linear-gradient(135deg, var(--surface) 0%, var(--surface2) 100%);
+  border-bottom: 1px solid var(--border); position: relative;
+}
+.dest-panel-flag { font-size: 3rem; line-height: 1; margin-bottom: 8px; }
+.dest-panel-city {
+  font-family: var(--font-display); font-size: 1.6rem; color: var(--gold-light);
+  line-height: 1.1; margin-bottom: 4px;
+}
+.dest-panel-dates { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.dest-panel-close {
+  position: absolute; top: 16px; right: 16px; width: 32px; height: 32px;
+  border-radius: 50%; background: var(--surface2); border: 1px solid var(--border);
+  color: var(--muted); font-size: 1rem; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+.dest-panel-body { padding: 16px 20px 32px; }
+.dest-panel-section { margin-bottom: 20px; }
+.dest-panel-section-title {
+  font-size: 0.68rem; color: var(--gold); text-transform: uppercase;
+  letter-spacing: 0.1em; margin-bottom: 10px; font-weight: 600;
+  display: flex; align-items: center; gap: 6px;
+}
+.dest-panel-section-title::after {
+  content: ''; flex: 1; height: 1px; background: var(--border);
+}
+.attraction-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; background: var(--surface);
+  border: 1px solid var(--border); border-radius: 12px;
+  margin-bottom: 7px; cursor: pointer; transition: border-color 0.2s;
+}
+.attraction-item:active { border-color: var(--gold); }
+.attraction-num {
+  width: 24px; height: 24px; border-radius: 50%; background: var(--gold);
+  color: #0a1220; font-size: 0.72rem; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.attraction-info { flex: 1; min-width: 0; }
+.attraction-name { font-size: 0.85rem; color: var(--text); font-weight: 500; }
+.attraction-price { font-size: 0.72rem; color: var(--teal); margin-top: 2px; }
+.attraction-maps { color: var(--muted); font-size: 0.8rem; flex-shrink: 0; }
+.dest-info-row {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 10px 12px; background: var(--surface);
+  border: 1px solid var(--border); border-radius: 12px; margin-bottom: 7px;
+}
+.dest-info-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+.dest-info-text { font-size: 0.83rem; color: var(--text); line-height: 1.5; }
+.dest-transport-card {
+  padding: 10px 12px; background: var(--surface);
+  border: 1px solid var(--border); border-radius: 12px; margin-bottom: 7px;
+}
+.dest-transport-route {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 0.82rem; color: var(--text); font-weight: 500;
+}
+.dest-transport-meta { font-size: 0.72rem; color: var(--muted); margin-top: 4px; }
+
+.detail-item { display: flex; gap: 8px; margin-bottom: 8px; align-items: flex-start; }
+.detail-icon { font-size: 0.9rem; flex-shrink: 0; margin-top: 2px; }
+.detail-text { font-size: 0.82rem; color: var(--text); line-height: 1.5; }
+.detail-text strong { color: var(--gold-light); }
+
+.tip-box { background: rgba(201,168,76,0.08); border: 1px solid rgba(201,168,76,0.25); border-radius: 10px; padding: 8px 12px; margin-top: 8px; }
+.tip-box p { font-size: 0.78rem; color: var(--gold-light); line-height: 1.5; }
+.warn-box { background: rgba(230,57,70,0.08); border: 1px solid rgba(230,57,70,0.3); border-radius: 10px; padding: 8px 12px; margin-top: 8px; }
+.warn-box p { font-size: 0.78rem; color: #f4a0a7; line-height: 1.5; }
+
+/* ── EDIT UI ── */
+.edit-bar { display: flex; gap: 8px; margin-bottom: 12px; }
+.btn { padding: 8px 14px; border-radius: 10px; font-size: 0.78rem; font-family: var(--font-body); font-weight: 500; cursor: pointer; border: none; transition: all 0.2s; }
+.btn-gold { background: var(--gold); color: #0a1220; }
+.btn-gold:hover { background: var(--gold-light); }
+.btn-outline { background: none; border: 1px solid var(--border); color: var(--muted); }
+.btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+.btn-danger { background: rgba(230,57,70,0.15); border: 1px solid rgba(230,57,70,0.4); color: var(--red); }
+.btn-sm { padding: 5px 10px; font-size: 0.72rem; border-radius: 7px; }
+
+.input-group { margin-bottom: 10px; }
+.input-group label { display: block; font-size: 0.72rem; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.05em; }
+.input-group input, .input-group textarea, .input-group select {
+  width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px;
+  color: var(--text); font-family: var(--font-body); font-size: 0.85rem; padding: 10px 12px;
+  outline: none; transition: border-color 0.2s;
+}
+.input-group input:focus, .input-group textarea:focus { border-color: var(--gold); }
+.input-group textarea { resize: vertical; min-height: 70px; }
+
+/* Modal */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 100; display: none; align-items: flex-end; justify-content: center; }
+.modal-overlay.open { display: flex; }
+.modal { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius) var(--radius) 0 0; padding: 20px; width: 100%; max-width: 480px; max-height: 85vh; overflow-y: auto; }
+.modal h3 { font-family: var(--font-display); font-size: 1.1rem; color: var(--gold-light); margin-bottom: 16px; }
+.modal-actions { display: flex; gap: 8px; margin-top: 16px; }
+
+/* ── CHECKLIST ── */
+.check-section-title { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; margin-top: 16px; }
+.check-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 6px; cursor: pointer; transition: all 0.2s; }
+.check-item.done { opacity: 0.5; border-color: var(--green); }
+.check-item.done .check-text { text-decoration: line-through; color: var(--muted); }
+.check-box { width: 20px; height: 20px; border-radius: 6px; border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.2s; font-size: 0.8rem; }
+.check-item.done .check-box { background: var(--green); border-color: var(--green); }
+.check-text { font-size: 0.83rem; flex: 1; line-height: 1.4; }
+.check-badge { font-size: 0.65rem; padding: 2px 7px; border-radius: 20px; font-weight: 500; flex-shrink: 0; }
+.badge-red { background: rgba(230,57,70,0.2); color: var(--red); }
+.badge-orange { background: rgba(255,158,0,0.2); color: #ff9e00; }
+.badge-yellow { background: rgba(201,168,76,0.2); color: var(--gold); }
+
+/* ── BUDGET ── */
+.budget-summary { background: linear-gradient(135deg, var(--surface) 0%, var(--surface2) 100%); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 16px; }
+.budget-total { font-family: var(--font-display); font-size: 1.8rem; color: var(--gold-light); }
+.budget-sub { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+.budget-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.budget-row:last-child { border-bottom: none; }
+.budget-label { display: flex; align-items: center; gap: 8px; font-size: 0.83rem; }
+.budget-amount { font-size: 0.88rem; color: var(--gold-light); font-weight: 500; }
+.budget-bar { height: 4px; background: var(--surface2); border-radius: 2px; margin-top: 4px; overflow: hidden; }
+.budget-bar-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--gold), var(--teal)); }
+
+/* ── EXPENSES ── */
+.user-tabs { display: flex; gap: 6px; margin-bottom: 14px; overflow-x: auto; padding-bottom: 2px; }
+.user-tab { padding: 6px 14px; border-radius: 20px; font-size: 0.78rem; border: 1px solid var(--border); background: none; color: var(--muted); cursor: pointer; white-space: nowrap; transition: all 0.2s; flex-shrink: 0; }
+.user-tab.active { background: var(--gold); color: #0a1220; border-color: var(--gold); font-weight: 500; }
+
+.expense-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+.expense-info { flex: 1; }
+.expense-desc { font-size: 0.85rem; color: var(--text); }
+.expense-meta { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+.expense-amount { font-family: var(--font-display); font-size: 1.1rem; color: var(--gold-light); font-weight: 700; }
+.expense-eur { font-size: 0.7rem; color: var(--muted); }
+
+.balance-card { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; margin-bottom: 8px; }
+.balance-name { font-size: 0.85rem; font-weight: 500; color: var(--text); margin-bottom: 6px; }
+.balance-row { display: flex; justify-content: space-between; font-size: 0.78rem; margin-bottom: 3px; }
+.balance-total { color: var(--gold-light); font-size: 1rem; font-family: var(--font-display); }
+.balance-owes { color: var(--red); }
+.balance-owed { color: var(--green); }
+
+/* ── SECTION HEADERS ── */
+.section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.section-title { font-family: var(--font-display); font-size: 1.1rem; color: var(--gold-light); }
+.progress-bar { height: 3px; background: var(--surface2); border-radius: 2px; margin-bottom: 16px; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--gold), var(--teal)); border-radius: 2px; transition: width 0.5s ease; }
+
+/* ── MAP TAB ── */
+.map-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 12px; }
+.map-city-header { padding: 12px 14px; display: flex; align-items: center; gap: 10px; }
+.map-city-header h3 { font-family: var(--font-display); font-size: 0.95rem; color: var(--gold-light); }
+.map-spots { padding: 0 14px 14px; }
+.spot { display: flex; gap: 10px; margin-bottom: 8px; padding: 8px; background: var(--surface2); border-radius: 10px; }
+.spot-num { width: 22px; height: 22px; border-radius: 50%; background: var(--gold); color: #0a1220; font-size: 0.7rem; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.spot-info { flex: 1; }
+.spot-name { font-size: 0.82rem; color: var(--text); font-weight: 500; }
+.spot-detail { font-size: 0.73rem; color: var(--muted); margin-top: 3px; line-height: 1.45; }
+.spot-price { font-size: 0.72rem; color: var(--teal); font-weight: 500; margin-top: 4px; }
+
+/* ── SCROLLBARS ── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+/* ── ANIMATIONS ── */
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.tab-content.active { animation: fadeIn 0.25s ease; }
+.card { animation: fadeIn 0.3s ease both; }
+
+/* ── FAB ── */
+.fab { position: fixed; bottom: 110px; right: 16px; width: 52px; height: 52px; border-radius: 50%; background: var(--gold); border: none; cursor: pointer; font-size: 1.4rem; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 20px rgba(201,168,76,0.4); transition: transform 0.2s; z-index: 10; }
+.fab:hover { transform: scale(1.1); }
+.fab:active { transform: scale(0.95); }
+
+.empty-state { text-align: center; padding: 40px 20px; color: var(--muted); }
+.empty-state .icon { font-size: 2.5rem; margin-bottom: 10px; }
+.empty-state p { font-size: 0.85rem; line-height: 1.6; }
+
+/* ── TRANSPORT ── */
+.transport-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 10px;
+  overflow: hidden;
+  position: relative;
+}
+.transport-type-bar {
+  height: 4px;
+  width: 100%;
+}
+.transport-body { padding: 14px; }
+.transport-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.transport-type-badge {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 0.72rem; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 0.06em; padding: 3px 10px; border-radius: 20px;
+}
+.transport-actions { display: flex; gap: 6px; }
+
+.transport-route {
+  display: flex; align-items: center; gap: 0; margin-bottom: 12px;
+}
+.route-point { flex: 1; }
+.route-point.right { text-align: right; }
+.route-time {
+  font-family: var(--font-display); font-size: 1.5rem;
+  color: var(--gold-light); line-height: 1;
+}
+.route-city { font-size: 0.78rem; color: var(--text); margin-top: 3px; font-weight: 500; }
+.route-date { font-size: 0.68rem; color: var(--muted); margin-top: 1px; }
+
+.route-line {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0 8px;
+}
+.route-line-track {
+  width: 100%; height: 2px; background: var(--border);
+  position: relative; display: flex; align-items: center; justify-content: center;
+}
+.route-line-track::before, .route-line-track::after {
+  content: ''; position: absolute; width: 7px; height: 7px;
+  border-radius: 50%; background: var(--gold); top: 50%; transform: translateY(-50%);
+}
+.route-line-track::before { left: 0; }
+.route-line-track::after { right: 0; }
+.route-duration { font-size: 0.68rem; color: var(--muted); white-space: nowrap; }
+
+.transport-details {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 4px;
+}
+.transport-detail-item {
+  background: var(--surface2); border-radius: 8px; padding: 7px 10px;
+}
+.transport-detail-label { font-size: 0.65rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.transport-detail-value { font-size: 0.82rem; color: var(--text); margin-top: 2px; font-weight: 500; }
+
+.transport-note {
+  margin-top: 8px; padding: 7px 10px; background: rgba(201,168,76,0.07);
+  border-left: 3px solid var(--gold); border-radius: 0 8px 8px 0;
+  font-size: 0.78rem; color: var(--muted); line-height: 1.5;
+}
+
+.transport-date-group { margin-bottom: 4px; }
+.transport-date-label {
+  font-size: 0.68rem; color: var(--muted); text-transform: uppercase;
+  letter-spacing: 0.08em; margin-bottom: 8px; margin-top: 16px;
+  padding-left: 4px; display: flex; align-items: center; gap: 6px;
+}
+.transport-date-label::after {
+  content: ''; flex: 1; height: 1px; background: var(--border);
+}
+
+/* ── SETTINGS ── */
+.settings-section { margin-bottom: 24px; }
+.settings-label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 10px; }
+
+.theme-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.theme-swatch {
+  border-radius: 14px; padding: 12px 8px; border: 2px solid transparent;
+  cursor: pointer; text-align: center; transition: all 0.2s; position: relative; overflow: hidden;
+}
+.theme-swatch.active { border-color: white; transform: scale(1.04); }
+.theme-swatch .swatch-preview { display: flex; gap: 4px; justify-content: center; margin-bottom: 8px; }
+.swatch-dot { width: 14px; height: 14px; border-radius: 50%; }
+.theme-swatch .swatch-name { font-size: 0.72rem; font-weight: 500; color: white; letter-spacing: 0.03em; }
+
+.accent-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.accent-btn {
+  width: 38px; height: 38px; border-radius: 50%; border: 3px solid transparent;
+  cursor: pointer; transition: all 0.2s; position: relative;
+}
+.accent-btn.active { border-color: white; transform: scale(1.15); }
+.accent-btn::after { content: '✓'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; color: white; opacity: 0; font-weight: 700; }
+.accent-btn.active::after { opacity: 1; }
+
+.font-btn {
+  padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); cursor: pointer; font-size: 0.85rem; transition: all 0.2s;
+}
+.font-btn.active { border-color: var(--gold); color: var(--gold); background: rgba(201,168,76,0.1); }
+
+.size-slider { width: 100%; accent-color: var(--gold); margin-top: 6px; cursor: pointer; }
+
+.settings-info { background: var(--surface2); border-radius: 12px; padding: 12px 14px; }
+.settings-info p { font-size: 0.8rem; color: var(--muted); line-height: 1.6; }
+.settings-info strong { color: var(--text); }
+
+.reset-btn {
+  width: 100%; padding: 12px; border-radius: 12px; background: rgba(230,57,70,0.1);
+  border: 1px solid rgba(230,57,70,0.3); color: var(--red); font-family: var(--font-body);
+  font-size: 0.85rem; cursor: pointer; transition: all 0.2s; margin-top: 8px;
+}
+.reset-btn:hover { background: rgba(230,57,70,0.2); }
+
+/* Desktop stretch */
+@media (min-width: 481px) {
+  body { background: #08111c; }
+  #app { box-shadow: 0 0 60px rgba(0,0,0,0.5); }
+}
+
+.nav-btn { border-radius: 12px; }
+.nav-btn.active .icon { stroke-width: 2; }
+.nav-label { font-family: 'Outfit', sans-serif; font-size: 0.62rem; letter-spacing: 0.03em; font-weight: 600; text-transform: uppercase; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- HEADER -->
+  <div class="app-header">
+    <div class="header-inner">
+      <div class="header-plane-icon">✈️</div>
+      <div class="header-text">
+        <h1 id="trip-title">Gran Tour Europeo 2026</h1>
+        <p id="trip-subtitle">30 ago – 24 sep · 26 días</p>
+      </div>
+      <div class="header-countdown" id="header-countdown">
+        <div class="header-countdown-num" id="countdown-num">—</div>
+        <div class="header-countdown-label">días</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- TAB CONTENT AREAS -->
+  <div class="tab-content active" id="tab-itinerary"></div>
+  <div class="tab-content" id="tab-maps"></div>
+  <div class="tab-content" id="tab-checklist"></div>
+  <div class="tab-content" id="tab-budget"></div>
+  <div class="tab-content" id="tab-expenses"></div>
+  <div class="tab-content" id="tab-transport"></div>
+  <div class="tab-content" id="tab-settings"></div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <div class="nav-row">
+      <button class="nav-btn active" onclick="switchTab('itinerary',this)" title="Itinerario">
+        <div class="nav-icon-wrap">
+          <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+          </svg>
+        </div>
+        <span class="nav-label">Ruta</span>
+      </button>
+      <button class="nav-btn" onclick="switchTab('maps',this)" title="Lugares">
+        <div class="nav-icon-wrap">
+          <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/>
+          </svg>
+        </div>
+        <span class="nav-label">Lugares</span>
+      </button>
+      <button class="nav-btn" onclick="switchTab('checklist',this)" title="Reservas">
+        <div class="nav-icon-wrap">
+          <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>
+          </svg>
+        </div>
+        <span class="nav-label">Reservas</span>
+      </button>
+      <button class="nav-btn" onclick="switchTab('transport',this)" title="Transporte">
+        <div class="nav-icon-wrap">
+          <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 17H3a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v5"/><circle cx="9" cy="19" r="2"/><circle cx="17" cy="19" r="2"/><path d="M13 3l3 4H3"/>
+          </svg>
+        </div>
+        <span class="nav-label">Trenes</span>
+      </button>
+      <button class="nav-btn" onclick="switchTab('budget',this)" title="Presupuesto">
+        <div class="nav-icon-wrap">
+          <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/>
+          </svg>
+        </div>
+        <span class="nav-label">Budget</span>
+      </button>
+      <button class="nav-btn" onclick="switchTab('expenses',this)" title="Gastos">
+        <div class="nav-icon-wrap">
+          <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>
+          </svg>
+        </div>
+        <span class="nav-label">Gastos</span>
+      </button>
+      <button class="nav-btn" onclick="switchTab('settings',this)" title="Configuración">
+        <div class="nav-icon-wrap">
+          <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </div>
+        <span class="nav-label">Config</span>
+      </button>
+    </div>
+  </nav>
+</div>
+
+<!-- DESTINATION DETAIL PANEL -->
+<div class="dest-panel-overlay" id="dest-panel-overlay" onclick="if(event.target===this) closeDestPanel()">
+  <div class="dest-panel" id="dest-panel">
+    <div class="dest-panel-hero">
+      <button class="dest-panel-close" onclick="closeDestPanel()">✕</button>
+      <div class="dest-panel-flag" id="dp-flag"></div>
+      <div class="dest-panel-city" id="dp-city"></div>
+      <div class="dest-panel-dates" id="dp-dates"></div>
+    </div>
+    <div class="dest-panel-body" id="dp-body"></div>
+  </div>
+</div>
+
+<!-- MODAL: Add/Edit Transport -->
+<div class="modal-overlay" id="modal-transport">
+  <div class="modal">
+    <h3 id="modal-transport-title">Agregar Transporte</h3>
+
+    <div class="input-group">
+      <label>🚌 Tipo de transporte</label>
+      <select id="t-type" onchange="updateTransportTypeUI()">
+        <option value="tren">🚄 Tren</option>
+        <option value="bus">🚌 Bus</option>
+        <option value="auto">🚗 Auto / Alquiler</option>
+        <option value="avion">✈️ Avión</option>
+        <option value="ferry">⛴️ Ferry / Barco</option>
+        <option value="metro">🚇 Metro / Subte</option>
+        <option value="taxi">🚕 Taxi / Uber</option>
+        <option value="moto">🏍️ Moto / Scooter</option>
+        <option value="otro">🔷 Otro</option>
+      </select>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="input-group">
+        <label>📍 Origen</label>
+        <input id="t-from" placeholder="ej. París">
+      </div>
+      <div class="input-group">
+        <label>📍 Destino</label>
+        <input id="t-to" placeholder="ej. Montreux">
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="input-group">
+        <label>📅 Fecha salida</label>
+        <input id="t-date-dep" type="date">
+      </div>
+      <div class="input-group">
+        <label>📅 Fecha llegada</label>
+        <input id="t-date-arr" type="date">
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="input-group">
+        <label>🕐 Horario salida</label>
+        <input id="t-time-dep" type="time">
+      </div>
+      <div class="input-group">
+        <label>🕐 Horario llegada</label>
+        <input id="t-time-arr" type="time">
+      </div>
+    </div>
+
+    <div id="t-number-group" class="input-group">
+      <label id="t-number-label">🔢 Número de tren / vuelo</label>
+      <input id="t-number" placeholder="ej. TGV 6601 / FR 1234">
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="input-group">
+        <label>💺 Asiento / Vagón</label>
+        <input id="t-seat" placeholder="ej. 14A / Vagón 3">
+      </div>
+      <div class="input-group">
+        <label>💵 Precio ($)</label>
+        <input id="t-price" type="number" step="0.01" placeholder="0.00">
+      </div>
+    </div>
+
+    <div class="input-group">
+      <label>📝 Notas adicionales</label>
+      <input id="t-notes" placeholder="ej. Reservar con antelación, anden 6...">
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn btn-gold" onclick="saveTransport()">Guardar</button>
+      <button class="btn btn-outline" onclick="closeModal('modal-transport')">Cancelar</button>
+      <button class="btn btn-danger btn-sm" id="btn-delete-transport" onclick="deleteTransport()" style="display:none">Eliminar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Add/Edit Day -->
+<div class="modal-overlay" id="modal-day">
+  <div class="modal">
+    <h3 id="modal-day-title">Agregar Destino</h3>
+    <div class="input-group"><label>🌍 Ciudad / Destino</label><input id="d-city" placeholder="ej. Nápoles"></div>
+    <div class="input-group"><label>🏳️ Emoji bandera o ícono</label><input id="d-flag" placeholder="🇮🇹" maxlength="4"></div>
+    <div class="input-group"><label>📅 Fechas</label><input id="d-dates" placeholder="ej. 25 sep – 27 sep"></div>
+    <div class="input-group"><label>🌙 Noches / Descripción breve</label><input id="d-nights" placeholder="ej. 2 noches"></div>
+    <div class="input-group"><label>🏨 Hotel / Alojamiento</label><input id="d-hotel" placeholder="Nombre y dirección del hotel"></div>
+    <div class="input-group"><label>📋 Actividades (una por línea)</label><textarea id="d-activities" placeholder="Visitar el Coliseo&#10;Pizza en Trastevere&#10;Fontana di Trevi"></textarea></div>
+    <div class="input-group"><label>💡 Tip importante</label><input id="d-tip" placeholder="ej. Reservar entradas online"></div>
+    <div class="input-group"><label>⚠️ Advertencia</label><input id="d-warn" placeholder="ej. Cuidado con carteristas"></div>
+    <div class="modal-actions">
+      <button class="btn btn-gold" onclick="saveDay()">Guardar</button>
+      <button class="btn btn-outline" onclick="closeModal('modal-day')">Cancelar</button>
+      <button class="btn btn-danger btn-sm" id="btn-delete-day" onclick="deleteDay()" style="display:none">Eliminar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Add Budget Category -->
+<div class="modal-overlay" id="modal-budget-add">
+  <div class="modal">
+    <h3>💰 Nueva categoría</h3>
+    <div class="input-group"><label>😀 Ícono</label><input id="ba-icon" placeholder="ej. 🛍️" maxlength="4" style="width:80px"></div>
+    <div class="input-group"><label>📝 Nombre</label><input id="ba-label" placeholder="ej. Compras"></div>
+    <div class="input-group"><label>📉 Mínimo estimado (€)</label><input id="ba-min" type="number" step="1" placeholder="0"></div>
+    <div class="input-group"><label>📈 Máximo estimado (€)</label><input id="ba-max" type="number" step="1" placeholder="0"></div>
+    <div class="modal-actions">
+      <button class="btn btn-gold" onclick="saveBudgetAdd()">Agregar</button>
+      <button class="btn btn-outline" onclick="closeModal('modal-budget-add')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Edit Budget Category -->
+<div class="modal-overlay" id="modal-budget-edit">
+  <div class="modal">
+    <h3>✏️ Editar categoría</h3>
+    <input type="hidden" id="be-id">
+    <div class="input-group"><label>😀 Ícono</label><input id="be-icon" maxlength="4" style="width:80px"></div>
+    <div class="input-group"><label>📝 Nombre</label><input id="be-label"></div>
+    <div class="input-group"><label>📉 Mínimo estimado (€)</label><input id="be-min" type="number" step="1"></div>
+    <div class="input-group"><label>📈 Máximo estimado (€)</label><input id="be-max" type="number" step="1"></div>
+    <div class="modal-actions">
+      <button class="btn btn-gold" onclick="saveBudgetEdit()">Guardar</button>
+      <button class="btn btn-outline" onclick="closeModal('modal-budget-edit')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Add Expense -->
+<div class="modal-overlay" id="modal-expense">
+  <div class="modal">
+    <h3>Registrar Gasto</h3>
+    <div class="input-group"><label>📝 Descripción</label><input id="e-desc" placeholder="ej. Cena en Venecia"></div>
+    <div class="input-group">
+      <label>💵 Monto</label>
+      <div style="display:flex;gap:8px;align-items:center">
+        <input id="e-amount" type="number" step="0.01" placeholder="0.00" style="flex:1">
+        <select id="e-currency" style="width:90px;background:var(--surface2);border:1px solid var(--border);
+                border-radius:10px;color:var(--text);font-family:var(--font-body);font-size:0.85rem;
+                padding:10px 8px;cursor:pointer"></select>
+      </div>
+    </div>
+    <div class="input-group"><label>👤 Lo pagó</label>
+      <select id="e-payer"></select>
+    </div>
+    <div class="input-group"><label>🌍 Ciudad / Destino</label><input id="e-city" placeholder="ej. Venecia"></div>
+    <div class="input-group"><label>🏷️ Categoría</label>
+      <select id="e-cat">
+        <option>🍽️ Comida</option><option>🚄 Transporte</option><option>🏨 Alojamiento</option>
+        <option>🎟️ Entradas</option><option>🛍️ Compras</option><option>⛵ Actividad</option><option>💊 Salud</option><option>🔧 Otros</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-gold" onclick="saveExpense()">Agregar</button>
+      <button class="btn btn-outline" onclick="closeModal('modal-expense')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Edit Expense -->
+<div class="modal-overlay" id="modal-expense-edit">
+  <div class="modal">
+    <h3>✏️ Editar Gasto</h3>
+    <input type="hidden" id="ee-id">
+    <div class="input-group"><label>📝 Descripción</label><input id="ee-desc" placeholder="ej. Cena en Venecia"></div>
+    <div class="input-group">
+      <label>💵 Monto</label>
+      <div style="display:flex;gap:8px;align-items:center">
+        <input id="ee-amount" type="number" step="0.01" placeholder="0.00" style="flex:1">
+        <select id="ee-currency" style="width:90px;background:var(--surface2);border:1px solid var(--border);
+                border-radius:10px;color:var(--text);font-family:var(--font-body);font-size:0.85rem;
+                padding:10px 8px;cursor:pointer"></select>
+      </div>
+    </div>
+    <div class="input-group"><label>👤 Lo pagó</label>
+      <select id="ee-payer"></select>
+    </div>
+    <div class="input-group"><label>🌍 Ciudad / Destino</label><input id="ee-city" placeholder="ej. Venecia"></div>
+    <div class="input-group"><label>🏷️ Categoría</label>
+      <select id="ee-cat">
+        <option>🍽️ Comida</option><option>🚄 Transporte</option><option>🏨 Alojamiento</option>
+        <option>🎟️ Entradas</option><option>🛍️ Compras</option><option>⛵ Actividad</option><option>💊 Salud</option><option>🔧 Otros</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-gold" onclick="saveEditExpense()">Guardar</button>
+      <button class="btn btn-outline" onclick="closeModal('modal-expense-edit')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- CUSTOM CONFIRM DIALOG -->
+<div id="confirm-overlay"
+  style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:999;
+         align-items:center;justify-content:center;padding:20px">
+  <div id="confirm-box"
+    style="background:var(--surface);border:1px solid var(--border);border-radius:20px;
+           padding:24px;width:100%;max-width:340px;text-align:center">
+    <div id="confirm-icon" style="font-size:2.5rem;margin-bottom:12px">⚠️</div>
+    <div id="confirm-msg" style="font-size:0.9rem;color:var(--text);line-height:1.6;margin-bottom:20px"></div>
+    <div style="display:flex;gap:10px">
+      <button id="confirm-cancel"
+        style="flex:1;padding:12px;border-radius:12px;border:1px solid var(--border);
+               background:var(--surface2);color:var(--muted);font-family:var(--font-body);
+               font-size:0.85rem;cursor:pointer">
+        Cancelar
+      </button>
+      <button id="confirm-ok"
+        style="flex:1;padding:12px;border-radius:12px;border:none;
+               background:var(--red);color:white;font-family:var(--font-body);
+               font-size:0.85rem;font-weight:600;cursor:pointer">
+        Confirmar
+      </button>
+    </div>
+  </div>
+</div>
+<div id="travelers-overlay" onclick="if(event.target===this) closeTravelersPanel()"
+  style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:200;align-items:flex-end;justify-content:center">
+  <div id="travelers-panel"
+    style="background:var(--surface);border:1px solid var(--border);border-radius:20px 20px 0 0;
+           padding:20px;width:100%;max-width:480px;max-height:80vh;overflow-y:auto;
+           transform:translateY(100%);transition:transform 0.3s ease">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <h3 style="font-family:var(--font-display);font-size:1.1rem;color:var(--gold-light)">👥 Viajeros</h3>
+      <button onclick="closeTravelersPanel()"
+        style="background:var(--surface2);border:none;color:var(--muted);width:30px;height:30px;
+               border-radius:50%;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center">✕</button>
+    </div>
+
+    <!-- Current travelers list -->
+    <div id="travelers-list"></div>
+
+    <!-- Add new -->
+    <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:14px">
+      <div style="font-size:0.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px">Agregar nuevo viajero</div>
+      <div style="display:flex;gap:8px">
+        <input id="u-name" placeholder="Nombre del viajero"
+          style="flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:10px;
+                 color:var(--text);font-family:var(--font-body);font-size:0.85rem;padding:10px 12px;outline:none"
+          onkeydown="if(event.key==='Enter') addTravelerFromPanel()">
+        <button onclick="addTravelerFromPanel()"
+          style="background:var(--gold);border:none;color:#0a1220;border-radius:10px;padding:10px 16px;
+                 font-family:var(--font-body);font-weight:600;font-size:0.85rem;cursor:pointer;white-space:nowrap">
+          + Agregar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Add/Edit City -->
+<div class="modal-overlay" id="modal-city">
+  <div class="modal">
+    <h3 id="mc-title">+ Nueva Ciudad</h3>
+    <div class="input-group">
+      <label>🌍 Nombre de la ciudad (podés incluir emoji de bandera)</label>
+      <input id="mc-city" placeholder="ej. Nápoles 🇮🇹">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-gold" onclick="saveCity()">Guardar</button>
+      <button class="btn btn-outline" onclick="closeModal('modal-city')">Cancelar</button>
+      <button class="btn btn-danger btn-sm" id="btn-delete-city" onclick="deleteCityConfirm(editingCityId)" style="display:none">Eliminar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Add/Edit Spot -->
+<div class="modal-overlay" id="modal-spot">
+  <div class="modal">
+    <h3 id="ms-title">+ Nuevo Lugar</h3>
+    <div class="input-group"><label>📌 Nombre del lugar</label><input id="ms-name" placeholder="ej. Catedral de Amalfi"></div>
+    <div class="input-group"><label>📝 Descripción</label><input id="ms-desc" placeholder="ej. Patrimonio histórico, siglo IX"></div>
+    <div class="input-group"><label>💵 Precio / Entrada</label><input id="ms-price" placeholder="ej. $5 / Gratis"></div>
+    <div class="input-group"><label>🔗 Link Google Maps (opcional)</label><input id="ms-link" placeholder="https://maps.google.com/?q=..."></div>
+    <div class="modal-actions">
+      <button class="btn btn-gold" onclick="saveSpot()">Guardar</button>
+      <button class="btn btn-outline" onclick="closeModal('modal-spot')">Cancelar</button>
+      <button class="btn btn-danger btn-sm" id="btn-delete-spot" onclick="deleteSpot()" style="display:none">Eliminar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Add Checklist Item -->
+<div class="modal-overlay" id="modal-check">
+  <div class="modal">
+    <h3>Agregar Reserva / Tarea</h3>
+    <div class="input-group"><label>📝 Descripción</label><input id="c-text" placeholder="ej. Reservar entrada Coliseo"></div>
+    <div class="input-group"><label>🚦 Urgencia</label>
+      <select id="c-prio">
+        <option value="red">🔴 Urgente</option>
+        <option value="orange">🟠 Importante</option>
+        <option value="yellow">🟡 Recomendable</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-gold" onclick="saveCheck()">Agregar</button>
+      <button class="btn btn-outline" onclick="closeModal('modal-check')">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════
+// STATE — persisted in localStorage
+// ════════════════════════════════════════════════════
+const STORAGE_KEY = 'gran_tour_2026_v2';
+
+function loadState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (!saved) return defaultState();
+    // Blank new trip — return empty state as-is
+    if (saved._isBlankTrip) {
+      return {
+        _isBlankTrip: true,
+        days:[], checklist:[], budget:[], transport:[], places:[],
+        users: saved.users || [],
+        expenses: saved.expenses || [],
+        nextId: saved.nextId || 1,
+      };
+    }
+    // Existing trip: for each array field, use saved data if non-empty, else fall back to defaultState
+    const def = defaultState();
+    return {
+      ...def,
+      ...saved,
+      users:     (saved.users     && saved.users.length     > 0) ? saved.users     : def.users,
+      expenses:  saved.expenses  || [],
+      days:      (saved.days      && saved.days.length      > 0) ? saved.days      : def.days,
+      checklist: (saved.checklist && saved.checklist.length > 0) ? saved.checklist : def.checklist,
+      budget:    (saved.budget    && saved.budget.length    > 0) ? saved.budget    : def.budget,
+      transport: (saved.transport && saved.transport.length > 0) ? saved.transport : def.transport,
+      places:    (saved.places    && saved.places.length    > 0) ? saved.places    : def.places,
+      nextId:    saved.nextId || def.nextId,
+    };
+  } catch { return defaultState(); }
+}
+function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+function defaultState() {
+  return {
+    days: [
+      { id:1, flag:'🇬🇧', city:'LONDRES', dates:'31 ago – 4 sep', nights:'4 noches',
+        hotel:'Por confirmar — Zona South Bank o Covent Garden',
+        activities:['Torre de Londres — £29. Joyas de la Corona','Tower Bridge — £10.60','Big Ben & Westminster — Gratis','British Museum — Gratis','National Gallery — Gratis','London Eye — £32','Buckingham Palace — Cambio de Guardia L/Mi/Vi/Dom 11:00'],
+        tip:'Comprar Oyster Card para el metro. Reservar Torre de Londres online para evitar colas.',
+        warn:'Cuidado con carteristas en el metro. Validar siempre el billete al entrar y salir.' },
+      { id:2, flag:'🇳🇱', city:'ÁMSTERDAM', dates:'4 – 6 sep', nights:'2 noches',
+        hotel:'Por confirmar — Centro / Jordaan',
+        activities:['Casa de Ana Frank — €16 (venta martes, meses anticipación ⚠️)','Rijksmuseum — €22.50','Museo Van Gogh — €22','Paseo en barco canales — €18','Vondelpark — Gratis'],
+        tip:'El billete de Ana Frank se agota meses antes. Revisar disponibilidad los martes en cuanto abra la venta.',
+        warn:'Tráfico de bicicletas muy intenso — mirar bien antes de cruzar la calle.' },
+      { id:3, flag:'🇫🇷', city:'París', dates:'6 – 9 sep', nights:'3 noches',
+        hotel:'Por confirmar — Marais o Saint-Germain',
+        activities:['Torre Eiffel — 2° piso €18 / Cima €28 (reservar 2-3 meses antes)','Arco de Triunfo — €13','Louvre — €22 (cerrado martes)','Sacré-Cœur — Gratis','Notre-Dame — Torres €13','Jardines de las Tullerías — Gratis'],
+        tip:'Comprar tickets online siempre. El Louvre en 1 día no es suficiente: elegir salas prioritarias.',
+        warn:'Louvre cierra los martes. Evitar restaurantes trampa alrededor de la Torre Eiffel.' },
+      { id:4, flag:'🇨🇭', city:'MONTREUX / THUN', dates:'9 – 12 sep', nights:'3 noches en Thun',
+        hotel:'Frutigenstrasse 72, 1er Piso, Thun, Cantón de Berna 3604',
+        activities:['Castillo de Chillon (Montreux) — CHF 13.50','Golden Pass Prestige Montreux → Thun — CHF 50-80 (reservar)','Castillo de Thun — CHF 12','Monte Niesen — Funicular CHF 40','Lago Thun — Paseo en lancha'],
+        tip:'Reservar Golden Pass Prestige con anticipación en sbb.ch. Los asientos panorámicos tienen cupo limitado.',
+        warn:'Swiss Travel Pass puede convenir si usan mucho el transporte. Calcular antes de comprar.' },
+      { id:5, flag:'🇮🇹', city:'LAGO DE COMO', dates:'12 sep (tarde)', nights:'Parada de tránsito',
+        hotel:'—',
+        activities:['Duomo di Como — Gratis','Paseo orilla del lago — Gratis','Punta Spartivento, Bellagio — Mirador gratis'],
+        tip:'Visita rápida de tarde antes de continuar a Milán en tren nocturno (~30 min, €5).',
+        warn:'' },
+      { id:6, flag:'🇮🇹', city:'MILÁN', dates:'12 – 14 sep', nights:'2 noches',
+        hotel:'Por confirmar — Zona Milano Centrale (10 min a pie estación) €60-90/noche',
+        activities:['Duomo di Milano — Interior €5, Terraza €15 (reservar online)','Galleria Vittorio Emanuele II — Gratis','Castello Sforzesco — Gratis','La Última Cena de Da Vinci — €15 ⚠️ RESERVAR EN vivaticket.com','Barrio Navigli — Aperitivo al atardecer ~€8'],
+        tip:'Almuerzo imperdible: Luini Panzerotti (~€5), el bocadillo más famoso de Milán.',
+        warn:'La Última Cena es lo más difícil de conseguir. Reservar en vivaticket.com con meses de anticipación.' },
+      { id:7, flag:'🇮🇹', city:'VENECIA', dates:'14 – 16 sep', nights:'2 noches',
+        hotel:'Por confirmar — Cannaregio. Ca\' Dogaressa ⭐4.5 — Fondamenta Cannaregio 1018/A',
+        activities:['Piazza San Marcos — Gratis','Basílica de San Marcos — Gratis','Palacio Ducal — €30 (reservar online)','Puente de los Suspiros — Gratis','Puente de Rialto — Gratis','Mercado de Rialto — 9:00 AM, Gratis','Campanile di San Marcos — €10','Góndola al atardecer — €90/góndola (hasta 5 personas, 30 min)'],
+        tip:'Mejor comer en Cannaregio — los restaurantes de Piazza San Marcos cobran el doble.',
+        warn:'Verificar tasa de ingreso €5 en temporada alta (8:30-16:00). Llevar calzado impermeable por posible acqua alta.' },
+      { id:8, flag:'🇮🇹', city:'FLORENCIA', dates:'16 – 17 sep', nights:'1 noche',
+        hotel:'Por confirmar — Centro histórico',
+        activities:['Cúpula de Brunelleschi — €20 (reservar en operaduomo.firenze.it)','Piazza della Signoria — Gratis','Ponte Vecchio — Gratis','Galería Uffizi — €25 (reservar online)'],
+        tip:'Mejor comer en Trattoria Mario (~€20) — la más tradicional de Florencia.',
+        warn:'⚠️ ZTL Florencia: NO ingresar con el auto al centro. Multa €100+ que llega a casa.' },
+      { id:9, flag:'🌄', city:'TOSCANA DÍA 1', dates:'17 sep', nights:'1 noche en Chianti',
+        hotel:'Salvadonica - Borgo del Chianti ⭐4.7 — Via Grevigiana 82, San Casciano. ~€120-160/noche',
+        activities:['San Gimignano — Torre Grossa €14. El "Manhattan medieval"','Strada del Chianti (SP222) — Viñedos y cipreses. Degustar en bodegas','Siena — Piazza del Campo, Duomo di Siena (~€5)'],
+        tip:'Salir temprano de Florencia. En Siena aparcar en Parcheggio Il Campo y entrar a pie.',
+        warn:'El centro de Siena es completamente peatonal — no intentar entrar en auto.' },
+      { id:10, flag:'🌄', city:'TOSCANA DÍA 2', dates:'18 sep', nights:'1 noche en Viterbo',
+        hotel:'Agriturismo Villa degli Ulivi ⭐4.8 — Str. Roncone 14, Viterbo. ~€80-100/noche',
+        activities:['Montalcino — Cuna del Brunello. Visitar bodega (reservar)','Val d\'Orcia — Carreteras con cipreses, Patrimonio UNESCO','Pienza — La "ciudad ideal" del Renacimiento. Probar Pecorino di Pienza'],
+        tip:'Bodegas de Montalcino: Banfi, Casanova di Neri, Poggio Antico. Reservar degustación.',
+        warn:'Devolver el auto en Roma al día siguiente. Viterbo está sobre la A1 Roma-Florencia.' },
+      { id:11, flag:'🇮🇹', city:'ROMA', dates:'19 – 21 sep', nights:'2 noches',
+        hotel:'Por confirmar — Centro o Trastevere',
+        activities:['Coliseo & Foro Romano — €18 (reservar obligatorio online)','Vaticano & Capilla Sixtina — Museos €20','Panteón — €5','Fontana di Trevi — Gratis','Piazza Navona — Gratis','Campo de\' Fiori — Mercado matutino'],
+        tip:'Roma tiene tasa de turismo €3-7/noche no incluida en el hotel.',
+        warn:'Coliseo: reservar con semanas de anticipación. Los tickets se agotan en septiembre.' },
+      { id:12, flag:'🌊', city:'SALERNO', dates:'21 – 24 sep', nights:'3 noches',
+        hotel:'Por confirmar — Centro de Salerno (base ideal, precios más bajos que la costa)',
+        activities:['Duomo di Salerno (San Matteo) — Gratis','Jardín de Minerva — €6','Acueducto Medieval "Puente del Diablo" — Gratis','Lungomare Trieste (paseo marítimo) — Gratis'],
+        tip:'Gastronomía: mozzarella di bufala, pasta con vongole, limoncello artesanal. Precios muy accesibles.',
+        warn:'' },
+      { id:13, flag:'🏍️', city:'DÍA EN MOTO — Amalfitana', dates:'22 sep', nights:'Ruta SS163',
+        hotel:'— (base Salerno)',
+        activities:['RENT2RIDE Salerno ⭐5.0 — Via Clemente Mauro 24. ~€50-80/día','Vietri sul Mare — Cerámica típica','Cetara — Colatura di Alici (salsa de anchoas)','Ravello — Villa Rufolo €8, vistas 360°','Atrani — Pueblo más pequeño de Italia','Amalfi — Catedral de San Andrés, almuerzo','Grotta dello Smeraldo — €10, agua turquesa','Positano — El pueblo más fotografiado del mundo'],
+        tip:'Salir ANTES de las 8:30. La SS163 se congestiona al mediodía y no hay como adelantar.',
+        warn:'Curvas sobre precipicios — solo conductores con experiencia. Carnet internacional obligatorio.' },
+      { id:14, flag:'⛵', city:'DÍA EN BOTE — Costa Amalfitana', dates:'23 sep', nights:'Sin patrón desde Atrani',
+        hotel:'— (base Salerno)',
+        activities:['Atrani B Service ⭐5.0 — +39 335 156 9873. ~€300-400/día bote (hasta 6 personas)','Grotta delle Sirene — Cueva más grande, playa interior. Solo en bote','Grotta dello Smeraldo — Entrar en bote €5 pp','Calas secretas de Conca dei Marini','Positano desde el mar — La vista más icónica de Italia','Capri (opcional si mar calmo) — Gruta Azul'],
+        tip:'Reservar Atrani B Service por WhatsApp con anticipación — septiembre tiene mucha demanda.',
+        warn:'Verificar pronóstico marino la noche anterior en windy.com. No salir con viento >15 nudos.' },
+    ],
+    checklist: [
+      { id:1, text:'Casa de Ana Frank — venta martes, meses anticipación', prio:'red', done:false },
+      { id:2, text:'La Última Cena Da Vinci — vivaticket.com', prio:'red', done:false },
+      { id:3, text:'Golden Pass Prestige Montreux→Thun — sbb.ch', prio:'red', done:false },
+      { id:4, text:'Torre Eiffel — 2-3 meses de anticipación', prio:'orange', done:false },
+      { id:5, text:'Coliseo Roma — reservar online', prio:'orange', done:false },
+      { id:6, text:'Palacio Ducal Venecia — reservar online', prio:'orange', done:false },
+      { id:7, text:'Bote en Atrani B Service — WhatsApp', prio:'orange', done:false },
+      { id:8, text:'RENT2RIDE Salerno — motos para el día de la Amalfitana', prio:'orange', done:false },
+      { id:9, text:'Cúpula Brunelleschi Florencia — operaduomo.firenze.it', prio:'yellow', done:false },
+      { id:10, text:'Museos Vaticanos — reservar con anticipación', prio:'yellow', done:false },
+      { id:11, text:'Duomo di Milano (terraza) — duomomilano.it', prio:'yellow', done:false },
+      { id:12, text:'Galería Uffizi Florencia — reservar online', prio:'yellow', done:false },
+      { id:13, text:'Bodegas Montalcino (Brunello) — reservar degustación', prio:'yellow', done:false },
+      { id:14, text:'Vuelo internacional Buenos Aires → Londres', prio:'red', done:false },
+      { id:15, text:'Vuelo regreso desde Nápoles o Roma', prio:'red', done:false },
+    ],
+    budget: [
+      { id:1, icon:'🚄', label:'Trenes interurbanos', min:300, max:450 },
+      { id:2, icon:'🚇', label:'Transporte local', min:150, max:200 },
+      { id:3, icon:'🎟️', label:'Entradas y museos', min:200, max:300 },
+      { id:4, icon:'🏨', label:'Alojamiento (22 noches)', min:1400, max:2000 },
+      { id:5, icon:'🍽️', label:'Comidas diarias', min:600, max:800 },
+      { id:6, icon:'⛵', label:'Actividades especiales', min:150, max:200 },
+    ],
+    transport: [
+      { id:50, type:'tren', from:'Londres', to:'Ámsterdam', dateDep:'2026-09-04', dateArr:'2026-09-04', timeDep:'09:00', timeArr:'13:30', number:'Eurostar ES 9130', seat:'', price:149, notes:'Reservar en eurostar.com. Llevar pasaporte.' },
+      { id:51, type:'tren', from:'Ámsterdam', to:'París', dateDep:'2026-09-06', dateArr:'2026-09-06', timeDep:'10:17', timeArr:'13:22', number:'Thalys THY 9300', seat:'', price:89, notes:'Estación Amsterdam Centraal. Llegar 30 min antes.' },
+      { id:52, type:'tren', from:'París', to:'Montreux', dateDep:'2026-09-09', dateArr:'2026-09-09', timeDep:'07:03', timeArr:'12:40', number:'TGV Lyria 9201', seat:'', price:75, notes:'Estación París Gare de Lyon.' },
+      { id:53, type:'tren', from:'Montreux', to:'Thun', dateDep:'2026-09-10', dateArr:'2026-09-10', timeDep:'10:04', timeArr:'12:46', number:'Golden Pass MOB 1021', seat:'Prestige', price:55, notes:'Reservar asiento panorámico en sbb.ch con anticipación.' },
+      { id:54, type:'tren', from:'Thun', to:'Milán', dateDep:'2026-09-12', dateArr:'2026-09-12', timeDep:'13:30', timeArr:'17:10', number:'IC 51', seat:'', price:35, notes:'Vía Berna y Locarno. Parada en Como a las 16:20.' },
+      { id:55, type:'tren', from:'Milán', to:'Venecia', dateDep:'2026-09-14', dateArr:'2026-09-14', timeDep:'09:05', timeArr:'11:35', number:'FR 9741', seat:'', price:29, notes:'Milano Centrale → Venezia Santa Lucia.' },
+      { id:56, type:'tren', from:'Venecia', to:'Florencia', dateDep:'2026-09-16', dateArr:'2026-09-16', timeDep:'08:33', timeArr:'10:28', number:'FR 9516', seat:'', price:24, notes:'Venezia Santa Lucia → Firenze S.M.N.' },
+      { id:57, type:'auto', from:'Florencia', to:'Toscana → Viterbo', dateDep:'2026-09-17', dateArr:'2026-09-18', timeDep:'08:00', timeArr:'20:00', number:'Alquiler Europcar', seat:'', price:120, notes:'Retirar en aeropuerto Florencia. Devolver en Roma. ⚠️ NO ingresar al centro de Florencia (ZTL).' },
+      { id:58, type:'auto', from:'Viterbo', to:'Roma', dateDep:'2026-09-19', dateArr:'2026-09-19', timeDep:'10:00', timeArr:'11:30', number:'Alquiler', seat:'', price:0, notes:'Devolver auto en Roma al llegar.' },
+      { id:59, type:'tren', from:'Roma', to:'Salerno', dateDep:'2026-09-21', dateArr:'2026-09-21', timeDep:'10:05', timeArr:'11:25', number:'IC 723', seat:'', price:22, notes:'Roma Termini → Salerno.' },
+      { id:60, type:'moto', from:'Salerno', to:'Ruta SS163 Amalfitana', dateDep:'2026-09-22', dateArr:'2026-09-22', timeDep:'08:00', timeArr:'20:00', number:'RENT2RIDE — Vespa 125cc', seat:'', price:70, notes:'Via Clemente Mauro 24, Salerno. ☎ +39 089 925 4241. Llevar carnet internacional.' },
+      { id:61, type:'ferry', from:'Atrani', to:'Costa Amalfitana (bote)', dateDep:'2026-09-23', dateArr:'2026-09-23', timeDep:'08:30', timeArr:'19:00', number:'Atrani B Service — Bote sin patrón', seat:'', price:375, notes:'☎ +39 335 156 9873. Hasta 6 personas. Verificar pronóstico en windy.com.' },
+      { id:62, type:'tren', from:'Salerno', to:'Nápoles', dateDep:'2026-09-24', dateArr:'2026-09-24', timeDep:'06:30', timeArr:'07:15', number:'Regionale 3430', seat:'', price:10, notes:'Salerno → Napoli Centrale. Conexión al aeropuerto NAP.' },
+    ],
+    places: [
+      { id:200, city:'Londres 🇬🇧', spots: [
+        {id:201,n:'Torre de Londres',d:'Fortaleza de casi 1000 años con las joyas reales de la Corona británica. Vale cada penny.',p:'£29',link:'https://maps.google.com/?q=Tower+of+London'},
+        {id:202,n:'Tower Bridge',d:'El puente victoriano más famoso del mundo, abre para dejar pasar los barcos. Vista imperdible desde el Támesis.',p:'£10.60',link:'https://maps.google.com/?q=Tower+Bridge+London'},
+        {id:203,n:'Big Ben & Westminster',d:'El icónico reloj junto al río y el Parlamento inglés. Perfecto al amanecer o al atardecer con poca gente.',p:'Gratis',link:'https://maps.google.com/?q=Big+Ben+London'},
+        {id:204,n:'British Museum',d:'Uno de los museos más grandes del mundo, con la Piedra Rosetta y momias egipcias. Entrada gratuita.',p:'Gratis',link:'https://maps.google.com/?q=British+Museum'},
+        {id:205,n:'Buckingham Palace',d:'Residencia oficial del rey. El cambio de guardia es un espectáculo gratuito que vale la pena ver en vivo.',p:'Gratis exterior',link:'https://maps.google.com/?q=Buckingham+Palace'},
+      ]},
+      { id:210, city:'Ámsterdam 🇳🇱', spots: [
+        {id:211,n:'Casa de Ana Frank',d:'La casa donde Ana Frank se escondió durante la guerra. Una experiencia muy emotiva. ⚠️ Reservar con meses de anticipación.',p:'€16',link:'https://maps.google.com/?q=Anne+Frank+House+Amsterdam'},
+        {id:212,n:'Rijksmuseum',d:'El museo nacional holandés con los cuadros más famosos de Rembrandt y Vermeer. Un tesoro del arte europeo.',p:'€22.50',link:'https://maps.google.com/?q=Rijksmuseum+Amsterdam'},
+        {id:213,n:'Museo Van Gogh',d:'Más de 200 pinturas originales del artista más conocido de los Países Bajos. Los Girasoles y La Noche Estrellada en vivo.',p:'€22',link:'https://maps.google.com/?q=Van+Gogh+Museum+Amsterdam'},
+        {id:214,n:'Canales (Grachten)',d:'El alma de Ámsterdam. Un paseo en barco por los canales históricos muestra la ciudad desde otro ángulo.',p:'~€18',link:'https://maps.google.com/?q=Amsterdam+canals'},
+      ]},
+      { id:220, city:'París 🇫🇷', spots: [
+        {id:221,n:'Torre Eiffel',d:'El símbolo de Francia. De noche se ilumina y brilla cada hora. Subir al segundo piso al menos. ⚠️ Reservar 2-3 meses antes.',p:'€18–€28',link:'https://maps.google.com/?q=Eiffel+Tower+Paris'},
+        {id:222,n:'Louvre',d:'El museo más visitado del mundo. Hogar de la Mona Lisa y la Venus de Milo. Planear con tiempo: es enorme. ⚠️ Cierra martes.',p:'€22',link:'https://maps.google.com/?q=Louvre+Museum+Paris'},
+        {id:223,n:'Sacré-Cœur',d:'Basílica blanca en lo alto de Montmartre con las mejores vistas de París. El barrio a su alrededor es encantador.',p:'Gratis',link:'https://maps.google.com/?q=Sacre+Coeur+Paris'},
+        {id:224,n:'Notre-Dame',d:'La catedral gótica más famosa de Europa, en plena reconstrucción tras el incendio de 2019. Las torres siguen abiertas.',p:'€13',link:'https://maps.google.com/?q=Notre+Dame+Cathedral+Paris'},
+        {id:225,n:'Arco de Triunfo',d:'Monumento napoleónico en el centro de los Campos Elíseos. Desde arriba se ve la estrella de 12 avenidas de París.',p:'€13',link:'https://maps.google.com/?q=Arc+de+Triomphe+Paris'},
+      ]},
+      { id:230, city:'Suiza 🇨🇭', spots: [
+        {id:231,n:'Castillo de Chillon',d:'Fortaleza medieval construida sobre una roca en el lago Lemán. El castillo más visitado de Suiza, con una historia fascinante.',p:'CHF 13.50',link:'https://maps.google.com/?q=Chateau+de+Chillon+Montreux'},
+        {id:232,n:'Golden Pass Prestige',d:'El tren panorámico más bonito de Suiza. Va de Montreux a Thun entre montañas, lagos y valles alpinos. Asientos con techo de vidrio.',p:'CHF 50-80',link:'https://maps.google.com/?q=Montreux+Switzerland'},
+        {id:233,n:'Castillo de Thun',d:'Castillo medieval sobre una colina con vistas al lago Thun y a los Alpes nevados. Uno de los mejores panoramas de Suiza.',p:'CHF 12',link:'https://maps.google.com/?q=Thun+Castle+Switzerland'},
+        {id:234,n:'Monte Niesen',d:'Conocido como la "pirámide suiza". El funicular lleva hasta los 2362 m con vista directa al Eiger, Mönch y Jungfrau.',p:'CHF 40',link:'https://maps.google.com/?q=Monte+Niesen+Switzerland'},
+      ]},
+      { id:240, city:'Milán 🇮🇹', spots: [
+        {id:241,n:'Duomo di Milano',d:'Una de las catedrales góticas más grandes del mundo, con 3400 estatuas. Subir a la terraza para ver los Alpes en días claros.',p:'Interior €5 / Terraza €15',link:'https://maps.google.com/?q=Duomo+di+Milano'},
+        {id:242,n:'Galleria Vittorio Emanuele II',d:'Galería comercial del siglo XIX con techo de vidrio y hierro. Uno de los espacios arquitectónicos más elegantes de Italia.',p:'Gratis',link:'https://maps.google.com/?q=Galleria+Vittorio+Emanuele+II'},
+        {id:243,n:'La Última Cena',d:'El fresco de Da Vinci en la iglesia de Santa Maria delle Grazie. Se ve solo 15 minutos y en grupos pequeños. ⚠️ Reservar en vivaticket.com.',p:'€15',link:'https://maps.google.com/?q=Santa+Maria+delle+Grazie+Milan'},
+        {id:244,n:'Castello Sforzesco',d:'Fortaleza del siglo XV con museos y colecciones de arte. Junto al parque Sempione, ideal para un descanso al aire libre.',p:'Gratis',link:'https://maps.google.com/?q=Castello+Sforzesco+Milan'},
+        {id:245,n:'Barrio Navigli',d:'El barrio de los canales milaneses, lleno de bares y restaurantes. El aperitivo al atardecer aquí es una tradición imperdible.',p:'~€8',link:'https://maps.google.com/?q=Navigli+Milan'},
+      ]},
+      { id:250, city:'Venecia 🇮🇹', spots: [
+        {id:251,n:'Piazza San Marcos',d:'El corazón de Venecia, rodeada de la Basílica, el Palacio Ducal y las Torres del Reloj. Llegar temprano para evitar multitudes.',p:'Gratis',link:'https://maps.google.com/?q=Piazza+San+Marco+Venice'},
+        {id:252,n:'Palacio Ducal',d:'Sede del gobierno veneciano durante 1000 años. Sus salas doradas y el Puente de los Suspiros cuentan la historia de la Serenísima.',p:'€30',link:'https://maps.google.com/?q=Palazzo+Ducale+Venice'},
+        {id:253,n:'Puente de Rialto',d:'El puente más antiguo del Gran Canal, lleno de joyerías y tiendas. La mejor foto es al atardecer desde la orilla.',p:'Gratis',link:'https://maps.google.com/?q=Rialto+Bridge+Venice'},
+        {id:254,n:'Campanile di San Marcos',d:'El campanario más alto de Venecia. Desde arriba se ve toda la laguna, las islas y los Alpes en días despejados.',p:'€10',link:'https://maps.google.com/?q=Campanile+di+San+Marco+Venice'},
+        {id:255,n:'Góndola',d:'El paseo más romántico de Italia. 30 minutos recorriendo canales secretos al atardecer. Hasta 5 personas por góndola.',p:'€90/góndola',link:'https://maps.google.com/?q=Venice+gondola'},
+      ]},
+      { id:260, city:'Florencia 🇮🇹', spots: [
+        {id:261,n:'Cúpula de Brunelleschi',d:'La cúpula más grande del mundo construida sin andamios en el siglo XV. Subir los 463 escalones tiene una recompensa increíble.',p:'€20',link:'https://maps.google.com/?q=Florence+Cathedral+dome'},
+        {id:262,n:'Piazza della Signoria',d:'La plaza al aire libre más importante de Florencia, con estatuas clásicas y el Palazzo Vecchio. Es como un museo a cielo abierto.',p:'Gratis',link:'https://maps.google.com/?q=Piazza+della+Signoria+Florence'},
+        {id:263,n:'Ponte Vecchio',d:'El puente medieval cubierto de joyerías sobre el río Arno. Es el único puente de Florencia que sobrevivió la Segunda Guerra Mundial.',p:'Gratis',link:'https://maps.google.com/?q=Ponte+Vecchio+Florence'},
+        {id:264,n:'Galería Uffizi',d:'Uno de los museos de arte más importantes del mundo. Alberga La Primavera de Botticelli y obras de Leonardo, Rafael y Miguel Ángel.',p:'€25',link:'https://maps.google.com/?q=Uffizi+Gallery+Florence'},
+      ]},
+      { id:270, city:'Toscana 🌄', spots: [
+        {id:271,n:'San Gimignano',d:'Pueblo medieval amurallado con 14 torres que le dan el apodo de "Manhattan medieval". Sus helados artesanales ganaron premios internacionales.',p:'Torre Grossa €14',link:'https://maps.google.com/?q=San+Gimignano'},
+        {id:272,n:'Siena — Piazza del Campo',d:'Una de las plazas medievales más bellas de Europa, con forma de concha. Aquí se corre el famoso Palio con caballos dos veces al año.',p:'Gratis',link:'https://maps.google.com/?q=Piazza+del+Campo+Siena'},
+        {id:273,n:'Montalcino',d:'Pequeño pueblo sobre una colina, cuna del Brunello, uno de los mejores vinos de Italia. Visitar una bodega local es la experiencia del viaje.',p:'Degustar en bodega',link:'https://maps.google.com/?q=Montalcino+Italy'},
+        {id:274,n:"Val d'Orcia",d:'Paisaje Patrimonio UNESCO con colinas, cipreses en fila y caminos de tierra. El lugar más fotografiado de la Toscana.',p:'Gratis',link:'https://maps.google.com/?q=Val+d+Orcia+Italy'},
+        {id:275,n:'Pienza',d:'Pueblo del Renacimiento construido como ciudad ideal por el Papa Pío II. Probar el Pecorino di Pienza, el queso más famoso de la región.',p:'Gratis',link:'https://maps.google.com/?q=Pienza+Italy'},
+      ]},
+      { id:280, city:'Roma 🇮🇹', spots: [
+        {id:281,n:'Coliseo & Foro Romano',d:'El anfiteatro más grande del mundo antiguo, con capacidad para 80.000 personas. El Foro Romano a su lado es igual de impresionante.',p:'€18',link:'https://maps.google.com/?q=Colosseum+Rome'},
+        {id:282,n:'Museos Vaticanos & Capilla Sixtina',d:'El techo pintado por Miguel Ángel es uno de los mayores logros artísticos de la humanidad. Los museos que llevan hasta allí también son increíbles.',p:'€20',link:'https://maps.google.com/?q=Vatican+Museums+Rome'},
+        {id:283,n:'Panteón',d:'El edificio más conservado de la Roma antigua, construido hace 2000 años. Su cúpula con óculo central sigue siendo una maravilla de ingeniería.',p:'€5',link:'https://maps.google.com/?q=Pantheon+Rome'},
+        {id:284,n:'Fontana di Trevi',d:'La fuente barroca más famosa del mundo. La tradición dice que si tirás una moneda, vas a volver a Roma. Vale la pena verla de noche.',p:'Gratis',link:'https://maps.google.com/?q=Trevi+Fountain+Rome'},
+      ]},
+      { id:290, city:'Costa Amalfitana 🌊', spots: [
+        {id:291,n:'Ravello — Villa Rufolo',d:'Jardines medievales en un acantilado con vistas de 360° al Mediterráneo. Wagner se inspiró aquí para componer Parsifal.',p:'€8',link:'https://maps.google.com/?q=Villa+Rufolo+Ravello'},
+        {id:292,n:'Amalfi — Catedral de San Andrés',d:'Catedral árabe-normanda del siglo IX en el corazón del pueblo. Sus escalinatas y su fachada de mosaicos son pura belleza.',p:'€3',link:'https://maps.google.com/?q=Amalfi+Cathedral'},
+        {id:293,n:'Grotta dello Smeraldo',d:'Una cueva marina donde el agua brilla en tonos turquesa y esmeralda gracias al juego de la luz. Accesible en bote o ascensor desde la ruta.',p:'€10',link:'https://maps.google.com/?q=Grotta+dello+Smeraldo+Amalfi'},
+        {id:294,n:'Positano',d:'El pueblo más pintoresco de la Costa Amalfitana, con casas de colores en cascada hasta el mar. La vista desde el agua es todavía más espectacular.',p:'Gratis',link:'https://maps.google.com/?q=Positano+Amalfi+Coast'},
+        {id:295,n:'Grotta delle Sirene',d:'La cueva más grande de la Costa Amalfitana, con una playa interior accesible solo en bote. Un lugar secreto y mágico.',p:'Gratis desde bote',link:'https://maps.google.com/?q=Grotta+delle+Sirene+Amalfi'},
+      ]},
+    ],
+    users: [],
+    expenses: [],
+    nextId: 300,
+  };
+}
+
+let state = loadState();
+let editingDayId = null;
+let activeUser = 'todos';
+let currentTab = 'itinerary';
+
+// ════════════════════════════════════════════════════
+// TAB SWITCHING
+// ════════════════════════════════════════════════════
+function switchTab(tab, btn) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  btn.classList.add('active');
+  currentTab = tab;
+  renderTab(tab);
+
+  // FAB visibility
+  const fab = document.getElementById('main-fab');
+  if (fab) fab.style.display = ['itinerary','checklist','expenses','transport','maps'].includes(tab) ? 'flex' : 'none';
+}
+
+function renderTab(tab) {
+  if (tab === 'itinerary') renderItinerary();
+  else if (tab === 'maps') renderMaps();
+  else if (tab === 'checklist') renderChecklist();
+  else if (tab === 'transport') renderTransport();
+  else if (tab === 'budget') renderBudget();
+  else if (tab === 'expenses') renderExpenses();
+  else if (tab === 'settings') { renderSettings(); updateRatesAndRefreshUI(); }
+}
+
+// ════════════════════════════════════════════════════
+// ITINERARY
+// ════════════════════════════════════════════════════
+
+// Color gradients per country/destination for the top bar of each card
+const CITY_COLORS = {
+  'Londres': ['#1a237e','#0d47a1'],
+  'Ámsterdam': ['#e65100','#bf360c'],
+  'París': ['#880e4f','#c62828'],
+  'Montreux': ['#1b5e20','#2e7d32'],
+  'Thun': ['#1b5e20','#004d40'],
+  'Milán': ['#bf360c','#006064'],
+  'Venecia': ['#1a237e','#4a148c'],
+  'Florencia': ['#b71c1c','#880e4f'],
+  'Toscana': ['#33691e','#558b2f'],
+  'Viterbo': ['#37474f','#546e7a'],
+  'Roma': ['#b71c1c','#e65100'],
+  'Salerno': ['#0277bd','#00838f'],
+  'Costa Amalfitana': ['#0277bd','#006064'],
+};
+
+function getCardGradient(cityName) {
+  const key = Object.keys(CITY_COLORS).find(k => cityName && cityName.startsWith(k));
+  if (key) return `linear-gradient(90deg, ${CITY_COLORS[key][0]}, ${CITY_COLORS[key][1]})`;
+  return 'linear-gradient(90deg, var(--gold), var(--teal))';
+}
+
+function renderItinerary() {
+  const el = document.getElementById('tab-itinerary');
+  const done = state.checklist.filter(c=>c.done).length;
+  const total = state.checklist.length;
+  const pct = Math.round(done/total*100);
+
+  let html = `
+    <div class="section-header">
+      <span class="section-title">🗺️ Itinerario</span>
+      <button class="btn btn-outline btn-sm" onclick="openAddDay()">+ Destino</button>
+    </div>
+    <div class="progress-bar" title="${pct}% de reservas listas">
+      <div class="progress-fill" style="width:${pct}%"></div>
+    </div>`;
+
+  state.days.forEach((d, i) => {
+    const gradient = getCardGradient(d.city);
+    const hasHotel = d.hotel && d.hotel !== '—';
+    const stageLabel = `Etapa ${i + 1}`;
+
+    html += `
+    <div class="card" style="animation-delay:${i*0.04}s;cursor:pointer" onclick="openDestPanel(${d.id}, event)">
+      <div class="card-top-bar" style="background:${gradient}"></div>
+      <div class="card-body">
+        <div class="card-city">
+          <span class="city-flag">${d.flag}</span>
+          <div class="city-info">
+            <h3>${d.city}</h3>
+            <div class="city-dates">${d.dates}</div>
+            <div class="city-nights">${d.nights}</div>
+          </div>
+          <div style="text-align:right;flex-shrink:0">
+            <div class="card-stage">${stageLabel}</div>
+            <div class="card-stage-num">${String(i+1).padStart(2,'0')}</div>
+            <button class="btn btn-outline btn-sm" onclick="openEditDay(${d.id});event.stopPropagation()" style="margin-top:6px">✏️</button>
+          </div>
+        </div>
+      </div>
+      <div class="card-footer">
+        <div class="card-meta-pill">📌 ${d.activities.length} atracciones</div>
+        ${hasHotel ? `<div class="card-meta-pill">🏨 Hotel</div>` : ''}
+        ${d.tip ? `<div class="card-meta-pill">💡 Tips</div>` : ''}
+        <div class="card-see-more">Ver más <span>›</span></div>
+      </div>
+    </div>`;
+  });
+
+  el.innerHTML = html;
+
+  // Re-attach FAB
+  addFab('+ Destino', 'openAddDay()');
+}
+
+function toggleDetail(btn) {
+  const section = btn.nextElementSibling;
+  const isOpen = section.classList.contains('open');
+  section.classList.toggle('open');
+  btn.textContent = isOpen ? 'Ver detalles ▾' : 'Ocultar ▴';
+}
+
+// ── DESTINATION DETAIL PANEL ──
+function openDestPanel(dayId, e) {
+  if (e) e.stopPropagation();
+  const d = state.days.find(x => x.id === dayId);
+  if (!d) return;
+
+  document.getElementById('dp-flag').textContent = d.flag;
+  document.getElementById('dp-city').textContent = d.city;
+  document.getElementById('dp-dates').textContent = `${d.dates}  ·  ${d.nights}`;
+  document.getElementById('dp-body').innerHTML = buildDestBody(d);
+
+  const overlay = document.getElementById('dest-panel-overlay');
+  const panel = document.getElementById('dest-panel');
+  overlay.classList.add('open');
+  requestAnimationFrame(() => panel.classList.add('open'));
+}
+
+function closeDestPanel() {
+  const panel = document.getElementById('dest-panel');
+  const overlay = document.getElementById('dest-panel-overlay');
+  panel.classList.remove('open');
+  setTimeout(() => overlay.classList.remove('open'), 340);
+}
+
+function buildDestBody(d) {
+  let html = '';
+
+  // ── HOTEL ──
+  if (d.hotel && d.hotel !== '—') {
+    const mapsLink = `https://maps.google.com/?q=${encodeURIComponent(d.hotel + ' ' + d.city)}`;
+    html += `
+    <div class="dest-panel-section">
+      <div class="dest-panel-section-title">🏨 Alojamiento</div>
+      <div class="dest-info-row" onclick="window.open('${mapsLink}','_blank')" style="cursor:pointer">
+        <span class="dest-info-icon">🏨</span>
+        <div class="dest-info-text">${d.hotel}</div>
+        <span style="color:var(--muted);font-size:0.8rem;flex-shrink:0">↗</span>
+      </div>
+    </div>`;
+  }
+
+  // ── ATTRACTIONS ──
+  if (d.activities && d.activities.length > 0) {
+    html += `<div class="dest-panel-section"><div class="dest-panel-section-title">📌 Atracciones</div>`;
+    d.activities.forEach((act, i) => {
+      // Try to extract price (text after last —)
+      const parts = act.split('—');
+      const name = parts[0].trim();
+      const extra = parts.slice(1).join('—').trim();
+      // Price: detect currency symbols
+      const priceMatch = extra.match(/([€£$CHF¥][\d,.]+[\w\s\/]*|Gratis|Free|gratuito)/i);
+      const price = priceMatch ? priceMatch[0] : (extra ? extra.substring(0, 60) : '');
+      // Generate Maps link from attraction name + city
+      const mapsQ = encodeURIComponent(`${name} ${d.city}`);
+      const mapsLink = `https://maps.google.com/?q=${mapsQ}`;
+
+      html += `
+      <div class="attraction-item" onclick="window.open('${mapsLink}','_blank')">
+        <div class="attraction-num">${i + 1}</div>
+        <div class="attraction-info">
+          <div class="attraction-name">${name}</div>
+          ${price ? `<div class="attraction-price">${price}</div>` : ''}
+          ${extra && !price ? `<div style="font-size:0.72rem;color:var(--muted)">${extra.substring(0,80)}</div>` : ''}
+        </div>
+        <span class="attraction-maps">📍</span>
+      </div>`;
+    });
+    html += `</div>`;
+  }
+
+  // ── TRANSPORT to/from this city ──
+  const related = (state.transport || []).filter(t =>
+    [t.from, t.to].some(x => x && d.city && x.toLowerCase().includes(d.city.toLowerCase().split(' ')[0]))
+  );
+  if (related.length > 0) {
+    const TICONS = {tren:'🚄',bus:'🚌',auto:'🚗',avion:'✈️',ferry:'⛴️',metro:'🚇',taxi:'🚕',moto:'🏍️',otro:'🔷'};
+    html += `<div class="dest-panel-section"><div class="dest-panel-section-title">🚄 Transporte</div>`;
+    related.forEach(t => {
+      const icon = TICONS[t.type] || '🔷';
+      html += `
+      <div class="dest-transport-card">
+        <div class="dest-transport-route">
+          <span>${icon}</span>
+          <span>${t.from}</span>
+          <span style="color:var(--muted)">→</span>
+          <span>${t.to}</span>
+        </div>
+        <div class="dest-transport-meta">
+          ${t.timeDep ? `🕐 ${t.timeDep}` : ''}
+          ${t.timeArr ? ` → ${t.timeArr}` : ''}
+          ${t.number ? ` · ${t.number}` : ''}
+          ${t.price ? ` · ${formatAmount(t.price)}` : ''}
+        </div>
+      </div>`;
+    });
+    html += `</div>`;
+  }
+
+  // ── TIPS ──
+  if (d.tip) {
+    html += `
+    <div class="dest-panel-section">
+      <div class="dest-panel-section-title">💡 Tips</div>
+      <div class="dest-info-row">
+        <span class="dest-info-icon">💡</span>
+        <div class="dest-info-text">${d.tip}</div>
+      </div>
+    </div>`;
+  }
+
+  // ── WARNINGS ──
+  if (d.warn) {
+    html += `
+    <div class="dest-panel-section">
+      <div class="dest-panel-section-title">⚠️ Advertencias</div>
+      <div class="dest-info-row" style="border-color:rgba(230,57,70,0.3);background:rgba(230,57,70,0.05)">
+        <span class="dest-info-icon">⚠️</span>
+        <div class="dest-info-text" style="color:var(--text)">${d.warn}</div>
+      </div>
+    </div>`;
+  }
+
+  // ── EDIT BUTTON ──
+  html += `
+  <button onclick="closeDestPanel();setTimeout(()=>openEditDay(${d.id}),350)"
+    style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--border);
+           background:none;color:var(--muted);font-family:var(--font-body);font-size:0.85rem;cursor:pointer;margin-top:4px">
+    ✏️ Editar este destino
+  </button>`;
+
+  return html;
+}
+
+// ════════════════════════════════════════════════════
+// MAPS
+// ════════════════════════════════════════════════════
+function renderMaps() {
+  const el = document.getElementById('tab-maps');
+  if (!state.places) state.places = defaultState().places;
+
+  let html = `
+    <div class="section-header">
+      <span class="section-title">📍 Lugares</span>
+      <button class="btn btn-gold btn-sm" onclick="openAddCity()">+ Ciudad</button>
+    </div>`;
+
+  if (state.places.length === 0) {
+    html += `<div class="empty-state"><div class="icon">📍</div><p>No hay ciudades. Pulsá "+ Ciudad" para agregar.</p></div>`;
+  }
+
+  state.places.forEach(city => {
+    const spots = city.spots.map((s, i) => `
+      <div class="spot">
+        <div class="spot-num">${i+1}</div>
+        <div class="spot-info" onclick="if(event.target.closest('button')) return; window.open('${s.link||'#'}','_blank')" style="cursor:pointer;flex:1">
+          <div class="spot-name">${s.n}</div>
+          <div class="spot-detail">${s.d}</div>
+          <div class="spot-price">${s.p}</div>
+        </div>
+        <button data-edit-spot="${city.id}" data-spot-id="${s.id}"
+          style="background:none;border:none;color:var(--muted);font-size:0.85rem;cursor:pointer;padding:4px 6px;flex-shrink:0">✏️</button>
+      </div>`).join('');
+
+    html += `
+    <div class="map-card">
+      <div class="map-city-header" style="justify-content:space-between">
+        <h3>${city.city}</h3>
+        <div style="display:flex;gap:6px">
+          <button data-add-spot="${city.id}" class="btn btn-outline btn-sm">+ Lugar</button>
+          <button data-edit-city="${city.id}" class="btn btn-outline btn-sm">✏️</button>
+          <button data-delete-city="${city.id}" class="btn btn-danger btn-sm">✕</button>
+        </div>
+      </div>
+      <div class="map-spots">${spots}</div>
+    </div>`;
+  });
+
+  el.innerHTML = html;
+  addFab('+ Ciudad', 'openAddCity()');
+}
+
+// Permanent delegated listener for maps tab — runs once at startup
+document.getElementById('tab-maps').addEventListener('click', function(e) {
+  const addSpotBtn = e.target.closest('[data-add-spot]');
+  if (addSpotBtn) { openAddSpot(parseInt(addSpotBtn.dataset.addSpot)); return; }
+  const editSpotBtn = e.target.closest('[data-edit-spot]');
+  if (editSpotBtn) { openEditSpot(parseInt(editSpotBtn.dataset.editSpot), parseInt(editSpotBtn.dataset.spotId)); return; }
+  const editCityBtn = e.target.closest('[data-edit-city]');
+  if (editCityBtn) { openEditCity(parseInt(editCityBtn.dataset.editCity)); return; }
+  const delCityBtn = e.target.closest('[data-delete-city]');
+  if (delCityBtn) { deleteCityConfirm(parseInt(delCityBtn.dataset.deleteCity)); return; }
+});
+
+// ── City CRUD ──
+let editingCityId = null;
+let editingSpotId = null;
+let targetCityIdForSpot = null;
+
+function openAddCity() {
+  editingCityId = null;
+  document.getElementById('mc-title').textContent = '+ Nueva Ciudad';
+  document.getElementById('mc-city').value = '';
+  document.getElementById('btn-delete-city').style.display = 'none';
+  openModal('modal-city');
+}
+function openEditCity(cityId) {
+  const city = state.places.find(c => c.id === cityId);
+  if (!city) return;
+  editingCityId = cityId;
+  document.getElementById('mc-title').textContent = 'Editar Ciudad';
+  document.getElementById('mc-city').value = city.city;
+  document.getElementById('btn-delete-city').style.display = 'inline-block';
+  openModal('modal-city');
+}
+function saveCity() {
+  const name = document.getElementById('mc-city').value.trim();
+  if (!name) return alert('Ingresá el nombre de la ciudad');
+  if (editingCityId) {
+    const city = state.places.find(c => c.id === editingCityId);
+    if (city) city.city = name;
+  } else {
+    state.places.push({ id: state.nextId++, city: name, spots: [] });
+  }
+  saveState(); closeModal('modal-city'); renderMaps();
+}
+function deleteCityConfirm(cityId) {
+  const city = state.places.find(c => c.id === cityId);
+  if (!city) return;
+  showConfirm('🗑️', `¿Eliminar "${city.city}" y todos sus lugares?`, () => {
+    state.places = state.places.filter(c => c.id !== cityId);
+    saveState(); renderMaps();
+  });
+}
+
+// ── Spot CRUD ──
+function openAddSpot(cityId) {
+  targetCityIdForSpot = cityId;
+  editingSpotId = null;
+  document.getElementById('ms-title').textContent = '+ Nuevo Lugar';
+  document.getElementById('btn-delete-spot').style.display = 'none';
+  ['ms-name','ms-desc','ms-price','ms-link'].forEach(id => document.getElementById(id).value = '');
+  openModal('modal-spot');
+}
+function openEditSpot(cityId, spotId) {
+  const city = state.places.find(c => c.id === cityId);
+  if (!city) return;
+  const spot = city.spots.find(s => s.id === spotId);
+  if (!spot) return;
+  targetCityIdForSpot = cityId;
+  editingSpotId = spotId;
+  document.getElementById('ms-title').textContent = 'Editar Lugar';
+  document.getElementById('ms-name').value = spot.n;
+  document.getElementById('ms-desc').value = spot.d;
+  document.getElementById('ms-price').value = spot.p;
+  document.getElementById('ms-link').value = spot.link || '';
+  document.getElementById('btn-delete-spot').style.display = 'inline-block';
+  openModal('modal-spot');
+}
+function saveSpot() {
+  const n = document.getElementById('ms-name').value.trim();
+  if (!n) return alert('Ingresá el nombre del lugar');
+  const city = state.places.find(c => c.id === targetCityIdForSpot);
+  if (!city) return;
+  const data = {
+    n,
+    d: document.getElementById('ms-desc').value.trim(),
+    p: document.getElementById('ms-price').value.trim(),
+    link: document.getElementById('ms-link').value.trim() || `https://maps.google.com/?q=${encodeURIComponent(n)}`,
+  };
+  if (editingSpotId) {
+    const idx = city.spots.findIndex(s => s.id === editingSpotId);
+    if (idx >= 0) city.spots[idx] = { ...city.spots[idx], ...data };
+  } else {
+    city.spots.push({ id: state.nextId++, ...data });
+  }
+  saveState(); closeModal('modal-spot'); renderMaps();
+}
+function deleteSpot() {
+  const city = state.places.find(c => c.id === targetCityIdForSpot);
+  if (!city) return;
+  showConfirm('🗑️', `¿Eliminar este lugar?`, () => {
+    city.spots = city.spots.filter(s => s.id !== editingSpotId);
+    saveState(); closeModal('modal-spot'); renderMaps();
+  });
+}
+
+// ════════════════════════════════════════════════════
+// CHECKLIST
+// ════════════════════════════════════════════════════
+function renderChecklist() {
+  const el = document.getElementById('tab-checklist');
+  const done = state.checklist.filter(c=>c.done).length;
+  const total = state.checklist.length;
+
+  let html = `
+    <div class="section-header">
+      <span class="section-title">✅ Reservas</span>
+      <button class="btn btn-outline btn-sm" onclick="openModal('modal-check')">+ Agregar</button>
+    </div>
+    <div style="text-align:center;margin-bottom:16px;">
+      <div style="font-family:var(--font-display);font-size:2rem;color:var(--gold-light)">${done}/${total}</div>
+      <div style="font-size:0.75rem;color:var(--muted)">reservas completadas</div>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width:${Math.round(done/total*100)}%"></div></div>`;
+
+  ['red','orange','yellow'].forEach(prio => {
+    const items = state.checklist.filter(c => c.prio === prio);
+    if (!items.length) return;
+    const labels = {red:'🔴 URGENTE — reservar ya', orange:'🟠 IMPORTANTE', yellow:'🟡 Recomendable'};
+    html += `<div class="check-section-title">${labels[prio]}</div>`;
+    items.forEach(item => {
+      html += `
+      <div class="check-item ${item.done?'done':''}" onclick="toggleCheck(${item.id})">
+        <div class="check-box">${item.done?'✓':''}</div>
+        <span class="check-text">${item.text}</span>
+        <span class="check-badge badge-${prio}">${item.done?'✓ Listo':'Pendiente'}</span>
+      </div>`;
+    });
+  });
+
+  el.innerHTML = html;
+  addFab('+ Tarea', "openModal('modal-check')");
+}
+
+function toggleCheck(id) {
+  const item = state.checklist.find(c => c.id === id);
+  if (item) { item.done = !item.done; saveState(); renderChecklist(); }
+}
+
+// ════════════════════════════════════════════════════
+// BUDGET
+// ════════════════════════════════════════════════════
+function renderBudget() {
+  const el = document.getElementById('tab-budget');
+  const cur = getCurrency();
+  const totalMin = state.budget.reduce((s,b) => s+b.min, 0);
+  const totalMax = state.budget.reduce((s,b) => s+b.max, 0);
+  const totalExpenses = state.expenses.reduce((s,e) => s+e.amount, 0);
+
+  // Map expenses by budget category label (match by icon or label keyword)
+  const expByCat = {};
+  state.budget.forEach(b => expByCat[b.id] = 0);
+  state.expenses.forEach(e => {
+    // Try to match expense category to budget item
+    const cat = e.cat || '';
+    const matched = state.budget.find(b => {
+      const bl = b.label.toLowerCase();
+      if (cat.includes('🚄') || cat.includes('Transporte')) return bl.includes('tren') || bl.includes('transporte local') || bl.includes('transport');
+      if (cat.includes('🚇')) return bl.includes('local');
+      if (cat.includes('🎟️') || cat.includes('Entradas')) return bl.includes('entrada') || bl.includes('museo');
+      if (cat.includes('🏨') || cat.includes('Alojamiento')) return bl.includes('alojamiento') || bl.includes('hotel');
+      if (cat.includes('🍽️') || cat.includes('Comida')) return bl.includes('comida') || bl.includes('restaur');
+      if (cat.includes('⛵') || cat.includes('Actividad')) return bl.includes('actividad') || bl.includes('especial');
+      if (cat.includes('🛍️') || cat.includes('Compras')) return bl.includes('compra');
+      if (cat.includes('💊') || cat.includes('Salud')) return bl.includes('salud');
+      return false;
+    });
+    if (matched) expByCat[matched.id] = (expByCat[matched.id]||0) + e.amount;
+  });
+
+  // Global progress vs max budget
+  const globalPct = totalMax > 0 ? Math.min((totalExpenses / totalMax) * 100, 100) : 0;
+  const overBudget = totalExpenses > totalMax;
+  const statusColor = overBudget ? 'var(--red)' : totalExpenses > totalMin ? '#e8a030' : 'var(--green,#4a8c3f)';
+
+  let html = `
+    <div class="section-header">
+      <span class="section-title">💰 Presupuesto</span>
+      <button class="btn btn-gold btn-sm" onclick="openModal('modal-budget-add')">+ Categoría</button>
+    </div>
+    <div style="background:var(--surface2);border-radius:10px;padding:7px 12px;margin-bottom:12px;font-size:0.75rem;color:var(--muted)">
+      ${cur.flag} Montos en <strong style="color:var(--gold-light)">${cur.name} (${cur.symbol})</strong> · 1€ = ${cur.rate} ${cur.symbol}
+    </div>
+
+    <div class="budget-summary">
+      <div class="budget-sub">Estimado por persona</div>
+      <div class="budget-total">${formatAmount(totalMin)} – ${formatAmount(totalMax)}</div>
+      <div class="budget-sub" style="margin-top:2px">4 personas: ${formatAmount(totalMin*4)} – ${formatAmount(totalMax*4)}</div>
+
+      ${totalExpenses > 0 ? `
+      <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <span style="font-size:0.8rem;color:var(--muted)">💳 Gastado hasta ahora</span>
+          <span style="font-size:0.95rem;font-weight:700;color:${statusColor}">${formatAmount(totalExpenses)}</span>
+        </div>
+        <div style="height:8px;background:var(--surface2);border-radius:4px;overflow:hidden;border:1px solid var(--border)">
+          <div style="height:100%;width:${globalPct}%;background:${overBudget?'var(--red)':'linear-gradient(90deg,var(--gold),var(--teal))'};border-radius:4px;transition:width 0.4s"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:0.68rem;color:var(--muted);margin-top:4px">
+          <span>${globalPct.toFixed(0)}% del máximo estimado</span>
+          <span>${overBudget ? '⚠️ Excedido' : formatAmount(totalMax - totalExpenses) + ' restante'}</span>
+        </div>
+      </div>` : ''}
+    </div>`;
+
+  // Per-category cards
+  state.budget.forEach(item => {
+    const spent = expByCat[item.id] || 0;
+    const pctBar = Math.round(item.max / Math.max(...state.budget.map(b=>b.max)) * 100);
+    const spentPct = item.max > 0 ? Math.min((spent / item.max) * 100, 100) : 0;
+    const spentColor = spent > item.max ? 'var(--red)' : spent > item.min ? '#e8a030' : 'var(--teal)';
+    const hasSpent = spent > 0;
+
+    html += `
+    <div class="card" style="padding:12px 14px;margin-bottom:8px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+        <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:0">
+          <span style="font-size:1.2rem">${item.icon}</span>
+          <span style="font-size:0.83rem;color:var(--text);font-weight:500">${item.label}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+          <div style="text-align:right">
+            <div class="budget-amount">${formatAmount(item.min)} – ${formatAmount(item.max)}</div>
+            ${hasSpent ? `<div style="font-size:0.7rem;color:${spentColor};font-weight:600">💳 ${formatAmount(spent)}</div>` : ''}
+          </div>
+          <div style="display:flex;flex-direction:column;gap:3px">
+            <button onclick="editBudgetItem(${item.id})"
+              style="background:rgba(26,127,168,0.12);border:1px solid rgba(26,127,168,0.35);color:#1a7fa8;
+                     border-radius:6px;padding:4px 7px;font-size:0.68rem;cursor:pointer;font-family:var(--font-body)">✏️</button>
+            <button onclick="deleteBudgetItem(${item.id})"
+              style="background:rgba(192,68,58,0.12);border:1px solid rgba(192,68,58,0.35);color:#c0443a;
+                     border-radius:6px;padding:4px 7px;font-size:0.68rem;cursor:pointer;font-family:var(--font-body)">🗑️</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Estimado bar -->
+      <div style="margin-top:8px">
+        <div class="budget-bar"><div class="budget-bar-fill" style="width:${pctBar}%"></div></div>
+      </div>
+
+      ${hasSpent ? `
+      <!-- Gasto real bar -->
+      <div style="margin-top:4px">
+        <div style="height:4px;background:var(--surface2);border-radius:2px;overflow:hidden">
+          <div style="height:100%;width:${spentPct}%;background:${spentColor};border-radius:2px;transition:width 0.4s"></div>
+        </div>
+        <div style="font-size:0.65rem;color:var(--muted);margin-top:2px">
+          ${spentPct.toFixed(0)}% del máximo · ${spent > item.max ? '⚠️ Excedido en ' + formatAmount(spent-item.max) : formatAmount(item.max-spent) + ' restante'}
+        </div>
+      </div>` : ''}
+    </div>`;
+  });
+
+  if (state.budget.length === 0) {
+    html += `<div class="empty-state"><div class="icon">💰</div><p>No hay categorías de presupuesto.<br>Tocá "+ Categoría" para agregar.</p></div>`;
+  }
+
+  html += `<div class="tip-box" style="margin-top:4px"><p>💡 Las barras naranjas muestran lo gastado real vs el estimado de cada categoría. Los gastos se asignan automáticamente según su categoría.</p></div>`;
+  el.innerHTML = html;
+}
+
+// ════════════════════════════════════════════════════
+// BUDGET CRUD
+// ════════════════════════════════════════════════════
+function saveBudgetAdd() {
+  const icon  = document.getElementById('ba-icon').value.trim() || '💰';
+  const label = document.getElementById('ba-label').value.trim();
+  const min   = parseFloat(document.getElementById('ba-min').value);
+  const max   = parseFloat(document.getElementById('ba-max').value);
+  if (!label || isNaN(min) || isNaN(max) || min < 0 || max < 0) return alert('Completá nombre y montos');
+  if (max < min) return alert('El máximo no puede ser menor al mínimo');
+  const newId = Math.max(0, ...state.budget.map(b=>b.id)) + 1;
+  state.budget.push({ id: newId, icon, label, min, max });
+  saveState();
+  closeModal('modal-budget-add');
+  ['ba-icon','ba-label','ba-min','ba-max'].forEach(id => document.getElementById(id).value = '');
+  renderBudget();
+  showToast('✅ Categoría agregada');
+}
+
+function editBudgetItem(id) {
+  const item = state.budget.find(b => b.id === id);
+  if (!item) return;
+  document.getElementById('be-id').value    = id;
+  document.getElementById('be-icon').value  = item.icon;
+  document.getElementById('be-label').value = item.label;
+  document.getElementById('be-min').value   = item.min;
+  document.getElementById('be-max').value   = item.max;
+  openModal('modal-budget-edit');
+}
+
+function saveBudgetEdit() {
+  const id    = parseInt(document.getElementById('be-id').value);
+  const icon  = document.getElementById('be-icon').value.trim() || '💰';
+  const label = document.getElementById('be-label').value.trim();
+  const min   = parseFloat(document.getElementById('be-min').value);
+  const max   = parseFloat(document.getElementById('be-max').value);
+  if (!label || isNaN(min) || isNaN(max) || min < 0 || max < 0) return alert('Completá nombre y montos');
+  if (max < min) return alert('El máximo no puede ser menor al mínimo');
+  const idx = state.budget.findIndex(b => b.id === id);
+  if (idx === -1) return;
+  state.budget[idx] = { ...state.budget[idx], icon, label, min, max };
+  saveState();
+  closeModal('modal-budget-edit');
+  renderBudget();
+  showToast('✅ Categoría actualizada');
+}
+
+function deleteBudgetItem(id) {
+  const item = state.budget.find(b => b.id === id);
+  if (!item) return;
+  showConfirm('🗑️', `¿Eliminar la categoría "${item.label}"?`, () => {
+    state.budget = state.budget.filter(b => b.id !== id);
+    saveState();
+    renderBudget();
+    showToast('🗑️ Categoría eliminada');
+  });
+}
+
+// ════════════════════════════════════════════════════
+// EXPENSES
+// ════════════════════════════════════════════════════
+function renderExpenses() {
+  const el = document.getElementById('tab-expenses');
+
+  // Calculate balances
+  const cur = getCurrency();
+  const n = state.users.length;
+  const totalPaid = {};
+  state.users.forEach(u => totalPaid[u] = 0);
+  state.expenses.forEach(e => { if (totalPaid[e.payer] !== undefined) totalPaid[e.payer] += e.amount; });
+  const grandTotal = Object.values(totalPaid).reduce((a,b)=>a+b,0);
+  const perPerson = n > 0 ? grandTotal / n : 0;
+
+  let html = `
+    <div class="section-header">
+      <span class="section-title">🧾 Gastos</span>
+      <div style="display:flex;gap:6px">
+        <button class="btn btn-outline btn-sm" onclick="openTravelersPanel()">👥 Viajeros</button>
+        <button class="btn btn-outline btn-sm" onclick="exportBalancePDF()" style="color:var(--red);border-color:var(--red)">📄 Liquidar</button>
+        <button class="btn btn-gold btn-sm" onclick="openModal('modal-expense')">+ Gasto</button>
+      </div>
+    </div>
+    <div style="background:var(--surface2);border-radius:10px;padding:7px 12px;margin-bottom:12px;font-size:0.75rem;color:var(--muted)">
+      ${cur.flag} Montos en <strong style="color:var(--gold-light)">${cur.symbol}</strong> · Los gastos se ingresan en ${cur.symbol} y se muestran en la moneda seleccionada
+    </div>`;
+
+  if (state.users.length > 0) {
+    html += `<div style="margin-bottom:14px">`;
+    html += `<div class="check-section-title">Balance por persona</div>`;
+    html += `<div style="background:var(--surface2);border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:0.8rem;color:var(--muted)">Total: <strong style="color:var(--gold-light)">${formatAmount(grandTotal)}</strong> · Corresponde ${formatAmount(perPerson)} c/u</div>`;
+
+    state.users.forEach(user => {
+      const paid = totalPaid[user] || 0;
+      const balance = paid - perPerson;
+      html += `
+      <div class="balance-card">
+        <div class="balance-name">👤 ${user}</div>
+        <div class="balance-row"><span>Pagó:</span><span class="balance-total">${formatAmount(paid)}</span></div>
+        <div class="balance-row"><span>Le corresponde:</span><span>${formatAmount(perPerson)}</span></div>
+        <div class="balance-row"><span>Diferencia:</span>
+          <span class="${balance >= 0 ? 'balance-owed' : 'balance-owes'}" style="font-weight:500">
+            ${balance >= 0 ? `✅ Le deben ${formatAmount(balance)}` : `⚠️ Debe ${formatAmount(Math.abs(balance))}`}
+          </span>
+        </div>
+      </div>`;
+    });
+    html += `</div>`;
+  }
+
+  // Filter by user
+  html += `<div class="user-tabs">
+    <button class="user-tab ${activeUser==='todos'?'active':''}" onclick="filterUser('todos')">Todos</button>`;
+  state.users.forEach(u => {
+    html += `<button class="user-tab ${activeUser===u?'active':''}" onclick="filterUser('${u}')">${u}</button>`;
+  });
+  html += `</div>`;
+
+  const filtered = activeUser === 'todos' ? state.expenses : state.expenses.filter(e => e.payer === activeUser);
+
+  if (filtered.length === 0) {
+    html += `<div class="empty-state"><div class="icon">🧾</div><p>No hay gastos registrados aún.<br>Pulsa "+" para agregar el primer gasto.</p></div>`;
+  } else {
+    filtered.slice().reverse().forEach(e => {
+      html += `
+      <div class="expense-card" style="flex-wrap:wrap;gap:6px">
+        <div class="expense-info" style="flex:1;min-width:0">
+          <div class="expense-desc">${e.cat} ${e.desc}</div>
+          <div class="expense-meta">👤 ${e.payer} · 📍 ${e.city} · ${e.date||''}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+          <div style="text-align:right">
+            <div class="expense-amount">${formatAmount(e.amount)}</div>
+            ${e.inputAmount && e.inputCurrency && e.inputCurrency !== 'EUR' ? `<div class="expense-eur" style="font-size:0.68rem;color:var(--muted)">${CURRENCIES.find(c=>c.id===e.inputCurrency)?.symbol||''} ${e.inputAmount.toFixed(2)}</div>` : ''}
+          </div>
+          <div style="display:flex;flex-direction:column;gap:4px">
+            <button onclick="editExpense(${e.id})"
+              style="background:rgba(26,127,168,0.12);border:1px solid rgba(26,127,168,0.35);color:#1a7fa8;
+                     border-radius:7px;padding:5px 9px;font-size:0.72rem;cursor:pointer;font-family:var(--font-body)">✏️</button>
+            <button onclick="deleteExpense(${e.id})"
+              style="background:rgba(192,68,58,0.12);border:1px solid rgba(192,68,58,0.35);color:#c0443a;
+                     border-radius:7px;padding:5px 9px;font-size:0.72rem;cursor:pointer;font-family:var(--font-body)">🗑️</button>
+          </div>
+        </div>
+      </div>`;
+    });
+  }
+
+  el.innerHTML = html;
+  addFab('+ Gasto', "openModal('modal-expense')");
+}
+
+function openTravelersPanel() {
+  const overlay = document.getElementById('travelers-overlay');
+  overlay.style.display = 'flex';
+  // Animate in
+  setTimeout(() => {
+    document.getElementById('travelers-panel').style.transform = 'translateY(0)';
+  }, 10);
+  renderTravelersList();
+  document.getElementById('u-name').value = '';
+}
+
+function closeTravelersPanel() {
+  const panel = document.getElementById('travelers-panel');
+  panel.style.transform = 'translateY(100%)';
+  setTimeout(() => {
+    document.getElementById('travelers-overlay').style.display = 'none';
+  }, 300);
+}
+
+function renderTravelersList() {
+  const el = document.getElementById('travelers-list');
+  if (state.users.length === 0) {
+    el.innerHTML = `<div style="text-align:center;padding:16px;color:var(--muted);font-size:0.85rem">No hay viajeros. Agregá el primero abajo.</div>`;
+    return;
+  }
+  el.innerHTML = state.users.map((user, idx) => {
+    const paid = state.expenses.filter(e => e.payer === user).reduce((s,e) => s+e.amount, 0);
+    const expCount = state.expenses.filter(e => e.payer === user).length;
+    return `
+    <div style="display:flex;align-items:center;gap:10px;padding:11px 12px;background:var(--surface2);
+                border-radius:12px;margin-bottom:8px;border:1px solid var(--border)">
+      <div style="width:36px;height:36px;border-radius:50%;background:var(--gold);color:#0a1220;
+                  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.9rem;flex-shrink:0">
+        ${user.charAt(0).toUpperCase()}
+      </div>
+      <div style="flex:1">
+        <div style="font-size:0.85rem;color:var(--text);font-weight:500">${user}</div>
+        <div style="font-size:0.72rem;color:var(--muted);margin-top:1px">
+          ${expCount > 0 ? `${expCount} gasto(s) · ${formatAmount(paid)} pagado` : 'Sin gastos registrados'}
+        </div>
+      </div>
+      <button data-remove-idx="${idx}"
+        style="background:rgba(230,57,70,0.12);border:1px solid rgba(230,57,70,0.35);color:#e63946;
+               border-radius:8px;padding:8px 14px;font-size:0.8rem;cursor:pointer;
+               font-family:var(--font-body);font-weight:500;min-width:70px;min-height:36px">
+        Sacar ✕
+      </button>
+    </div>`;
+  }).join('');
+}
+
+// Single delegated listener on the panel — runs once at startup
+document.getElementById('travelers-panel').addEventListener('click', function(e) {
+  const btn = e.target.closest('[data-remove-idx]');
+  if (!btn) return;
+  const idx = parseInt(btn.getAttribute('data-remove-idx'));
+  confirmRemoveTraveler(idx);
+});
+
+function showConfirm(icon, msg, onOk) {
+  const overlay = document.getElementById('confirm-overlay');
+  document.getElementById('confirm-icon').textContent = icon;
+  document.getElementById('confirm-msg').textContent = msg;
+  overlay.style.display = 'flex';
+  const okBtn = document.getElementById('confirm-ok');
+  const cancelBtn = document.getElementById('confirm-cancel');
+  // Clone to remove old listeners
+  const newOk = okBtn.cloneNode(true);
+  const newCancel = cancelBtn.cloneNode(true);
+  okBtn.parentNode.replaceChild(newOk, okBtn);
+  cancelBtn.parentNode.replaceChild(newCancel, cancelBtn);
+  newOk.addEventListener('click', () => {
+    overlay.style.display = 'none';
+    onOk();
+  });
+  newCancel.addEventListener('click', () => {
+    overlay.style.display = 'none';
+  });
+}
+
+function confirmRemoveTraveler(idx) {
+  const name = state.users[idx];
+  if (name === undefined) return;
+  const expCount = state.expenses.filter(e => e.payer === name).length;
+  const msg = expCount > 0
+    ? `¿Sacar a "${name}" del viaje? Tiene ${expCount} gasto(s) registrado(s). Los gastos quedarán en el historial.`
+    : `¿Sacar a "${name}" del viaje?`;
+  showConfirm('🗑️', msg, () => {
+    state.users.splice(idx, 1);
+    if (activeUser === name) activeUser = 'todos';
+    saveState();
+    renderTravelersList();
+    renderExpenses();
+  });
+}
+
+function addTravelerFromPanel() {
+  const input = document.getElementById('u-name');
+  const name = input.value.trim();
+  if (!name) { input.focus(); return; }
+  if (state.users.includes(name)) {
+    alert(`"${name}" ya está en la lista`);
+    return;
+  }
+  state.users.push(name);
+  saveState();
+  input.value = '';
+  input.focus();
+  renderTravelersList();
+  renderExpenses();
+}
+
+function filterUser(u) {
+  activeUser = u;
+  renderExpenses();
+}
+
+// ════════════════════════════════════════════════════
+// FAB
+// ════════════════════════════════════════════════════
+function addFab(label, action) {
+  let fab = document.getElementById('main-fab');
+  if (!fab) {
+    fab = document.createElement('button');
+    fab.id = 'main-fab';
+    fab.className = 'fab';
+    document.getElementById('app').appendChild(fab);
+  }
+  fab.textContent = '+';
+  fab.onclick = new Function(action);
+  fab.style.display = 'flex';
+}
+
+// ════════════════════════════════════════════════════
+// MODAL HELPERS
+// ════════════════════════════════════════════════════
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+
+// ════════════════════════════════════════════════════
+// DAY CRUD
+// ════════════════════════════════════════════════════
+function openAddDay() {
+  editingDayId = null;
+  document.getElementById('modal-day-title').textContent = 'Agregar Destino';
+  document.getElementById('btn-delete-day').style.display = 'none';
+  ['d-city','d-flag','d-dates','d-nights','d-hotel','d-activities','d-tip','d-warn'].forEach(id => document.getElementById(id).value = '');
+  openModal('modal-day');
+}
+
+function openEditDay(id) {
+  const d = state.days.find(x => x.id === id);
+  if (!d) return;
+  editingDayId = id;
+  document.getElementById('modal-day-title').textContent = 'Editar — ' + d.city;
+  document.getElementById('btn-delete-day').style.display = 'inline-block';
+  document.getElementById('d-city').value = d.city;
+  document.getElementById('d-flag').value = d.flag;
+  document.getElementById('d-dates').value = d.dates;
+  document.getElementById('d-nights').value = d.nights;
+  document.getElementById('d-hotel').value = d.hotel || '';
+  document.getElementById('d-activities').value = d.activities.join('\n');
+  document.getElementById('d-tip').value = d.tip || '';
+  document.getElementById('d-warn').value = d.warn || '';
+  openModal('modal-day');
+}
+
+function saveDay() {
+  const city = document.getElementById('d-city').value.trim();
+  if (!city) return alert('Ingresa el nombre de la ciudad');
+  const data = {
+    flag: document.getElementById('d-flag').value.trim() || '🌍',
+    city: city.toUpperCase(),
+    dates: document.getElementById('d-dates').value.trim(),
+    nights: document.getElementById('d-nights').value.trim(),
+    hotel: document.getElementById('d-hotel').value.trim(),
+    activities: document.getElementById('d-activities').value.split('\n').map(s=>s.trim()).filter(Boolean),
+    tip: document.getElementById('d-tip').value.trim(),
+    warn: document.getElementById('d-warn').value.trim(),
+  };
+  if (editingDayId) {
+    const idx = state.days.findIndex(d => d.id === editingDayId);
+    if (idx >= 0) state.days[idx] = { ...state.days[idx], ...data };
+  } else {
+    data.id = state.nextId++;
+    state.days.push(data);
+  }
+  saveState();
+  closeModal('modal-day');
+  renderItinerary();
+}
+
+function deleteDay() {
+  showConfirm('🗑️', '¿Eliminar este destino del itinerario?', () => {
+    state.days = state.days.filter(d => d.id !== editingDayId);
+    saveState();
+    closeModal('modal-day');
+    renderItinerary();
+  });
+}
+
+// ════════════════════════════════════════════════════
+// CHECKLIST CRUD
+// ════════════════════════════════════════════════════
+function saveCheck() {
+  const text = document.getElementById('c-text').value.trim();
+  if (!text) return alert('Ingresa la descripción');
+  state.checklist.push({ id: state.nextId++, text, prio: document.getElementById('c-prio').value, done: false });
+  saveState();
+  closeModal('modal-check');
+  renderChecklist();
+  document.getElementById('c-text').value = '';
+}
+
+// ════════════════════════════════════════════════════
+// USER CRUD
+// ════════════════════════════════════════════════════
+// ════════════════════════════════════════════════════
+// EXPENSE CRUD
+// ════════════════════════════════════════════════════
+function populatePayerSelect() {
+  const sel = document.getElementById('e-payer');
+  sel.innerHTML = state.users.map(u => `<option>${u}</option>`).join('');
+  // Populate currency selector — default to currently selected currency
+  const curSel = document.getElementById('e-currency');
+  curSel.innerHTML = CURRENCIES.map(c =>
+    `<option value="${c.id}" ${c.id === settings.currency ? 'selected' : ''}>${c.symbol}</option>`
+  ).join('');
+}
+
+function saveExpense() {
+  const desc = document.getElementById('e-desc').value.trim();
+  const rawAmount = parseFloat(document.getElementById('e-amount').value);
+  const inputCurrencyId = document.getElementById('e-currency').value;
+  if (!desc || isNaN(rawAmount) || rawAmount <= 0) return alert('Completa descripción y monto');
+
+  // Convert input amount to EUR for internal storage (all amounts stored in EUR base)
+  const inputCurrency = CURRENCIES.find(c => c.id === inputCurrencyId) || CURRENCIES[0];
+  const amountEUR = rawAmount / inputCurrency.rate;
+
+  state.expenses.push({
+    id: state.nextId++,
+    desc,
+    amount: amountEUR,
+    inputAmount: rawAmount,
+    inputCurrency: inputCurrencyId,
+    payer: document.getElementById('e-payer').value,
+    city: document.getElementById('e-city').value.trim() || '—',
+    cat: document.getElementById('e-cat').value,
+    date: new Date().toLocaleDateString('es-AR'),
+  });
+  saveState();
+  closeModal('modal-expense');
+  ['e-desc','e-amount','e-city'].forEach(id => document.getElementById(id).value = '');
+  renderExpenses();
+}
+
+function editExpense(id) {
+  const e = state.expenses.find(x => x.id === id);
+  if (!e) return;
+
+  // Populate payer select
+  const payerSel = document.getElementById('ee-payer');
+  payerSel.innerHTML = state.users.map(u => `<option ${u===e.payer?'selected':''}>${u}</option>`).join('');
+
+  // Populate currency select
+  const curSel = document.getElementById('ee-currency');
+  const defaultCur = e.inputCurrency || 'EUR';
+  curSel.innerHTML = CURRENCIES.map(c =>
+    `<option value="${c.id}" ${c.id===defaultCur?'selected':''}>${c.symbol}</option>`
+  ).join('');
+
+  // Fill fields — show original input amount if available, else convert back from EUR
+  document.getElementById('ee-id').value = id;
+  document.getElementById('ee-desc').value = e.desc || '';
+  document.getElementById('ee-city').value = e.city !== '—' ? e.city : '';
+  // Amount: use stored inputAmount if available, else convert from EUR using selected currency rate
+  if (e.inputAmount && e.inputCurrency) {
+    document.getElementById('ee-amount').value = e.inputAmount;
+  } else {
+    const cur = CURRENCIES.find(c => c.id === defaultCur) || CURRENCIES.find(c=>c.id==='EUR');
+    document.getElementById('ee-amount').value = (e.amount * cur.rate).toFixed(2);
+  }
+
+  // Category
+  const catSel = document.getElementById('ee-cat');
+  for (let opt of catSel.options) { if (opt.value === e.cat) { opt.selected = true; break; } }
+
+  openModal('modal-expense-edit');
+}
+
+function saveEditExpense() {
+  const id = parseInt(document.getElementById('ee-id').value);
+  const desc = document.getElementById('ee-desc').value.trim();
+  const rawAmount = parseFloat(document.getElementById('ee-amount').value);
+  const inputCurrencyId = document.getElementById('ee-currency').value;
+  if (!desc || isNaN(rawAmount) || rawAmount <= 0) return alert('Completa descripción y monto');
+
+  const inputCurrency = CURRENCIES.find(c => c.id === inputCurrencyId) || CURRENCIES.find(c=>c.id==='EUR');
+  const amountEUR = rawAmount / inputCurrency.rate;
+
+  const idx = state.expenses.findIndex(x => x.id === id);
+  if (idx === -1) return;
+  state.expenses[idx] = {
+    ...state.expenses[idx],
+    desc,
+    amount: amountEUR,
+    inputAmount: rawAmount,
+    inputCurrency: inputCurrencyId,
+    payer: document.getElementById('ee-payer').value,
+    city: document.getElementById('ee-city').value.trim() || '—',
+    cat: document.getElementById('ee-cat').value,
+  };
+  saveState();
+  closeModal('modal-expense-edit');
+  renderExpenses();
+  showToast('✅ Gasto actualizado');
+}
+
+function deleteExpense(id) {
+  const e = state.expenses.find(x => x.id === id);
+  if (!e) return;
+  showConfirm('🗑️', `¿Eliminar "${e.desc}"?\n${formatAmount(e.amount)} · ${e.payer}`, () => {
+    state.expenses = state.expenses.filter(x => x.id !== id);
+    saveState();
+    renderExpenses();
+    showToast('🗑️ Gasto eliminado');
+  });
+}
+
+// Update payer select when opening expense modal
+document.getElementById('modal-expense').addEventListener('transitionend', () => {});
+const origOpenModal = openModal;
+window.openModal = function(id) {
+  if (id === 'modal-expense') populatePayerSelect();
+  origOpenModal(id);
+};
+
+// ════════════════════════════════════════════════════
+// TRANSPORT
+// ════════════════════════════════════════════════════
+const TRANSPORT_TYPES = {
+  tren:  { icon:'🚄', label:'Tren',         color:'#2ec4b6', bg:'rgba(46,196,182,0.15)',  numLabel:'Número de tren' },
+  bus:   { icon:'🚌', label:'Bus',           color:'#e8834c', bg:'rgba(232,131,76,0.15)', numLabel:'Número de servicio' },
+  auto:  { icon:'🚗', label:'Auto',          color:'#9b72cf', bg:'rgba(155,114,207,0.15)',numLabel:'Empresa / Matrícula' },
+  avion: { icon:'✈️', label:'Avión',         color:'#57cc99', bg:'rgba(87,204,153,0.15)', numLabel:'Número de vuelo' },
+  ferry: { icon:'⛴️', label:'Ferry',         color:'#4a90d9', bg:'rgba(74,144,217,0.15)', numLabel:'Número de servicio' },
+  metro: { icon:'🚇', label:'Metro',         color:'#e8556a', bg:'rgba(232,85,106,0.15)', numLabel:'Línea / Número' },
+  taxi:  { icon:'🚕', label:'Taxi / Uber',   color:'#c9a84c', bg:'rgba(201,168,76,0.15)', numLabel:'Confirmación / ID' },
+  moto:  { icon:'🏍️', label:'Moto',          color:'#7bc67e', bg:'rgba(123,198,126,0.15)',numLabel:'Empresa / Modelo' },
+  otro:  { icon:'🔷', label:'Otro',          color:'#8a9bb0', bg:'rgba(138,155,176,0.15)',numLabel:'Identificación' },
+};
+
+function calcDuration(dep, arr, dateDep, dateArr) {
+  if (!dep || !arr) return '';
+  const d1 = new Date(`${dateDep||'2026-01-01'}T${dep}`);
+  const d2 = new Date(`${dateArr||dateDep||'2026-01-01'}T${arr}`);
+  if (isNaN(d1) || isNaN(d2)) return '';
+  let diff = (d2 - d1) / 60000;
+  if (diff < 0) diff += 24 * 60;
+  const h = Math.floor(diff / 60);
+  const m = diff % 60;
+  return h > 0 ? `${h}h ${m > 0 ? m + 'min' : ''}`.trim() : `${m}min`;
+}
+
+function formatDate(str) {
+  if (!str) return '';
+  const [y,m,d] = str.split('-');
+  const months = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  return `${parseInt(d)} ${months[parseInt(m)-1]}`;
+}
+
+function renderTransport() {
+  const el = document.getElementById('tab-transport');
+  if (!state.transport) state.transport = defaultState().transport;
+  const sorted = [...state.transport].sort((a,b) => {
+    const da = (a.dateDep||'9999') + (a.timeDep||'');
+    const db = (b.dateDep||'9999') + (b.timeDep||'');
+    return da.localeCompare(db);
+  });
+
+  // Group by date
+  const groups = {};
+  sorted.forEach(t => {
+    const key = t.dateDep || 'Sin fecha';
+    if (!groups[key]) groups[key] = [];
+    groups[key].push(t);
+  });
+
+  const totalCost = state.transport.reduce((s,t) => s + (parseFloat(t.price)||0), 0);
+
+  let html = `
+    <div class="section-header">
+      <span class="section-title">🚄 Transporte</span>
+      <button class="btn btn-gold btn-sm" onclick="openAddTransport()">+ Agregar</button>
+    </div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <div style="font-size:0.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em">Total transportes</div>
+        <div style="font-family:var(--font-display);font-size:1.4rem;color:var(--gold-light);margin-top:2px">${formatAmount(totalCost)}</div>
+        <div style="font-size:0.68rem;color:var(--muted);margin-top:2px">${formatAmount(totalCost)}</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:0.7rem;color:var(--muted)">Tramos</div>
+        <div style="font-size:1.2rem;color:var(--teal);font-weight:600">${state.transport.length}</div>
+      </div>
+    </div>`;
+
+  if (sorted.length === 0) {
+    html += `<div class="empty-state"><div class="icon">🚄</div><p>No hay transportes registrados.<br>Pulsá "+" para agregar el primero.</p></div>`;
+  } else {
+    Object.entries(groups).forEach(([date, items]) => {
+      const label = date === 'Sin fecha' ? 'Sin fecha' : formatDate(date);
+      html += `<div class="transport-date-label">${label}</div>`;
+      items.forEach(t => {
+        const tp = TRANSPORT_TYPES[t.type] || TRANSPORT_TYPES.otro;
+        const duration = calcDuration(t.timeDep, t.timeArr, t.dateDep, t.dateArr);
+        const sameDay = t.dateDep === t.dateArr || !t.dateArr;
+        html += `
+        <div class="transport-card">
+          <div class="transport-type-bar" style="background:${tp.color}"></div>
+          <div class="transport-body">
+            <div class="transport-header">
+              <div class="transport-type-badge" style="background:${tp.bg};color:${tp.color}">
+                <span>${tp.icon}</span><span>${tp.label}</span>
+              </div>
+              <div class="transport-actions">
+                <button class="btn btn-outline btn-sm" onclick="openEditTransport(${t.id})">✏️</button>
+              </div>
+            </div>
+
+            <div class="transport-route">
+              <div class="route-point">
+                <div class="route-time">${t.timeDep || '--:--'}</div>
+                <div class="route-city">${t.from || '—'}</div>
+                ${t.dateDep ? `<div class="route-date">${formatDate(t.dateDep)}</div>` : ''}
+              </div>
+              <div class="route-line">
+                <div class="route-line-track"></div>
+                ${duration ? `<div class="route-duration">${duration}</div>` : ''}
+              </div>
+              <div class="route-point right">
+                <div class="route-time">${t.timeArr || '--:--'}</div>
+                <div class="route-city">${t.to || '—'}</div>
+                ${t.dateArr && !sameDay ? `<div class="route-date">${formatDate(t.dateArr)} +1</div>` : ''}
+              </div>
+            </div>
+
+            <div class="transport-details">
+              ${t.number ? `<div class="transport-detail-item"><div class="transport-detail-label">${tp.numLabel}</div><div class="transport-detail-value">${t.number}</div></div>` : ''}
+              ${t.seat ? `<div class="transport-detail-item"><div class="transport-detail-label">Asiento / Vagón</div><div class="transport-detail-value">${t.seat}</div></div>` : ''}
+              ${t.price ? `<div class="transport-detail-item"><div class="transport-detail-label">Precio</div><div class="transport-detail-value">${formatAmount(t.price)}</div></div>` : ''}
+            </div>
+
+            ${t.notes ? `<div class="transport-note">💬 ${t.notes}</div>` : ''}
+          </div>
+        </div>`;
+      });
+    });
+  }
+
+  el.innerHTML = html;
+  addFab('+ Transporte', 'openAddTransport()');
+}
+
+let editingTransportId = null;
+
+function updateTransportTypeUI() {
+  const type = document.getElementById('t-type').value;
+  const tp = TRANSPORT_TYPES[type] || TRANSPORT_TYPES.otro;
+  document.getElementById('t-number-label').textContent = `🔢 ${tp.numLabel}`;
+  const placeholder = {
+    tren:'ej. TGV 6601 / Eurostar ES 9130', bus:'ej. FlixBus 1234',
+    auto:'ej. Europcar / ABC-1234', avion:'ej. IB 3456 / AR 1102',
+    ferry:'ej. Grimaldi Lines F002', metro:'ej. Línea M2',
+    taxi:'ej. Confirmación #XY789', moto:'ej. RENT2RIDE Vespa 125cc', otro:'ej. ID del servicio'
+  };
+  document.getElementById('t-number').placeholder = placeholder[type] || 'Identificación';
+}
+
+function openAddTransport() {
+  editingTransportId = null;
+  document.getElementById('modal-transport-title').textContent = 'Agregar Transporte';
+  document.getElementById('btn-delete-transport').style.display = 'none';
+  ['t-from','t-to','t-date-dep','t-date-arr','t-time-dep','t-time-arr','t-number','t-seat','t-notes'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('t-price').value = '';
+  document.getElementById('t-type').value = 'tren';
+  updateTransportTypeUI();
+  openModal('modal-transport');
+}
+
+function openEditTransport(id) {
+  const t = state.transport.find(x => x.id === id);
+  if (!t) return;
+  editingTransportId = id;
+  document.getElementById('modal-transport-title').textContent = 'Editar Transporte';
+  document.getElementById('btn-delete-transport').style.display = 'inline-block';
+  document.getElementById('t-type').value = t.type || 'tren';
+  document.getElementById('t-from').value = t.from || '';
+  document.getElementById('t-to').value = t.to || '';
+  document.getElementById('t-date-dep').value = t.dateDep || '';
+  document.getElementById('t-date-arr').value = t.dateArr || '';
+  document.getElementById('t-time-dep').value = t.timeDep || '';
+  document.getElementById('t-time-arr').value = t.timeArr || '';
+  document.getElementById('t-number').value = t.number || '';
+  document.getElementById('t-seat').value = t.seat || '';
+  document.getElementById('t-price').value = t.price || '';
+  document.getElementById('t-notes').value = t.notes || '';
+  updateTransportTypeUI();
+  openModal('modal-transport');
+}
+
+function saveTransport() {
+  const from = document.getElementById('t-from').value.trim();
+  const to = document.getElementById('t-to').value.trim();
+  if (!from || !to) return alert('Ingresá origen y destino');
+  const data = {
+    type: document.getElementById('t-type').value,
+    from, to,
+    dateDep: document.getElementById('t-date-dep').value,
+    dateArr: document.getElementById('t-date-arr').value,
+    timeDep: document.getElementById('t-time-dep').value,
+    timeArr: document.getElementById('t-time-arr').value,
+    number: document.getElementById('t-number').value.trim(),
+    seat: document.getElementById('t-seat').value.trim(),
+    price: parseFloat(document.getElementById('t-price').value) || 0,
+    notes: document.getElementById('t-notes').value.trim(),
+  };
+  if (editingTransportId) {
+    const idx = state.transport.findIndex(t => t.id === editingTransportId);
+    if (idx >= 0) state.transport[idx] = { ...state.transport[idx], ...data };
+  } else {
+    data.id = state.nextId++;
+    state.transport.push(data);
+  }
+  saveState();
+  closeModal('modal-transport');
+  renderTransport();
+}
+
+function deleteTransport() {
+  showConfirm('🗑️', '¿Eliminar este tramo de transporte?', () => {
+    state.transport = state.transport.filter(t => t.id !== editingTransportId);
+    saveState();
+    closeModal('modal-transport');
+    renderTransport();
+  });
+}
+
+// ════════════════════════════════════════════════════
+// SETTINGS / THEMES
+// ════════════════════════════════════════════════════
+const THEMES = {
+  'pergamino':  { name:'📜 Pergamino',  bg:'#f5efe6', surface:'#fdf8f2', surface2:'#ede5d8', text:'#3b2e1e', muted:'#9b7f60', header:'#e8ddd0', dots:['#f5efe6','#ede5d8','#b07d48'] },
+  'lino':       { name:'🌾 Lino',       bg:'#c9b99a', surface:'#d9cab0', surface2:'#b8a585', text:'#2a1f10', muted:'#6b5438', header:'#b8a585', dots:['#c9b99a','#b8a585','#7a4e20'] },
+  'cafe':       { name:'☕ Café',       bg:'#6b4226', surface:'#7d5030', surface2:'#5a3318', text:'#f5e6d0', muted:'#c4956a', header:'#4e2e18', dots:['#6b4226','#5a3318','#e8a96a'] },
+  'cielo':      { name:'☁️ Cielo',      bg:'#1a3a5c', surface:'#204a74', surface2:'#163050', text:'#d0e8ff', muted:'#6a9cbf', header:'#102540', dots:['#1a3a5c','#163050','#4da6ff'] },
+  'mar':        { name:'🌊 Mar',        bg:'#0f2840', surface:'#163450', surface2:'#0a1e30', text:'#c8e0f8', muted:'#4a7fa0', header:'#081828', dots:['#0f2840','#0a1e30','#2e86c1'] },
+  'medianoche': { name:'🌙 Medianoche', bg:'#0d1b2e', surface:'#152540', surface2:'#1e3255', text:'#d0e8ff', muted:'#6a93b8', header:'#0a1525', dots:['#0d1b2e','#152540','#4da6ff'] },
+};
+
+const ACCENTS = [
+  { id:'gold',   primary:'#b5822a', light:'#d4a044', teal:'#2e86c1', border:'rgba(181,130,42,0.3)' },
+  { id:'teal',   primary:'#1a7fa8', light:'#2ea8d8', teal:'#c47a20', border:'rgba(26,127,168,0.3)' },
+  { id:'rose',   primary:'#c0443a', light:'#d96b62', teal:'#2e86c1', border:'rgba(192,68,58,0.3)' },
+  { id:'violet', primary:'#7c4daa', light:'#9e6ecc', teal:'#2e86c1', border:'rgba(124,77,170,0.3)' },
+  { id:'lime',   primary:'#4a8c3f', light:'#6aae5e', teal:'#2e86c1', border:'rgba(74,140,63,0.3)' },
+  { id:'orange', primary:'#c46820', light:'#e0883a', teal:'#2e86c1', border:'rgba(196,104,32,0.3)' },
+];
+
+const FONTS = [
+  { id:'classic',  display:"'Outfit', sans-serif",  body:"'Nunito', sans-serif",  label:'Outfit' },
+  { id:'modern',   display:"'Nunito', sans-serif",   body:"'Nunito', sans-serif",  label:'Nunito' },
+  { id:'rounded',  display:"'Outfit', sans-serif",   body:"'Outfit', sans-serif",  label:'Outfit Bold' },
+  { id:'mono',     display:"'Courier New', monospace", body:"'Courier New', monospace", label:'Mono' },
+];
+
+const SETTINGS_KEY = 'gran_tour_settings_v1';
+let settings = (() => {
+  try { return JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {}; } catch { return {}; }
+})();
+settings = Object.assign({ theme:'pergamino', accent:'gold', font:'classic', fontSize:16, currency:'USD', tripName:'Gran Tour Europeo 2026', tripSubtitle:'🇬🇧 Londres → 🇳🇱 Ámsterdam → 🇫🇷 París → 🇨🇭 Suiza → 🇮🇹 Italia · 30 ago – 24 sep' }, settings);
+
+// ── CURRENCIES ──
+const CURRENCIES = [
+  { id:'USD', symbol:'U$S', name:'Dólar estadounidense', flag:'🇺🇸', rate:1.08 },  // 1 EUR = 1.08 USD
+  { id:'EUR', symbol:'€',   name:'Euro',                 flag:'🇪🇺', rate:1    },
+  { id:'ARS', symbol:'$',   name:'Peso argentino',       flag:'🇦🇷', rate:1100 }, // approx
+  { id:'GBP', symbol:'£',   name:'Libra esterlina',      flag:'🇬🇧', rate:0.86 },
+  { id:'CHF', symbol:'CHF', name:'Franco suizo',         flag:'🇨🇭', rate:0.95 },
+  { id:'BRL', symbol:'R$',  name:'Real brasileño',       flag:'🇧🇷', rate:5.4  },
+];
+
+function getCurrency() {
+  return CURRENCIES.find(c => c.id === settings.currency) || CURRENCIES[0];
+}
+
+// ── AUTO-UPDATE EXCHANGE RATES ──
+let ratesLastUpdated = null;
+
+async function fetchLiveRates() {
+  try {
+    // Using free open.er-api.com — base EUR
+    const res = await fetch('https://open.er-api.com/v6/latest/EUR');
+    if (!res.ok) return false;
+    const data = await res.json();
+    if (data.result !== 'success') return false;
+    const rates = data.rates;
+    // Update CURRENCIES array with live rates (base: 1 EUR)
+    CURRENCIES.forEach(c => {
+      if (c.id === 'EUR') { c.rate = 1; return; }
+      if (rates[c.id]) c.rate = parseFloat(rates[c.id].toFixed(4));
+    });
+    ratesLastUpdated = new Date();
+    // Save rates to localStorage for offline use
+    localStorage.setItem('liveRates', JSON.stringify({ rates: Object.fromEntries(CURRENCIES.map(c=>[c.id,c.rate])), ts: ratesLastUpdated.toISOString() }));
+    return true;
+  } catch(e) {
+    return false;
+  }
+}
+
+function loadCachedRates() {
+  try {
+    const cached = localStorage.getItem('liveRates');
+    if (!cached) return false;
+    const { rates, ts } = JSON.parse(cached);
+    CURRENCIES.forEach(c => { if (rates[c.id] !== undefined) c.rate = rates[c.id]; });
+    ratesLastUpdated = new Date(ts);
+    return true;
+  } catch(e) { return false; }
+}
+
+async function updateRatesAndRefreshUI() {
+  // Load cached first for instant display
+  loadCachedRates();
+  const statusEl = document.getElementById('rates-status');
+  if (statusEl) statusEl.textContent = '🔄 Actualizando tasas...';
+  const ok = await fetchLiveRates();
+  if (statusEl) {
+    if (ok) {
+      const ts = ratesLastUpdated.toLocaleTimeString('es-AR', {hour:'2-digit',minute:'2-digit'});
+      statusEl.innerHTML = `✅ Tasas actualizadas a las ${ts}`;
+      statusEl.style.color = 'var(--green)';
+    } else {
+      statusEl.innerHTML = ratesLastUpdated
+        ? `📡 Sin conexión · usando tasas del ${ratesLastUpdated.toLocaleDateString('es-AR')}`
+        : '📡 Sin conexión · tasas de referencia';
+      statusEl.style.color = 'var(--muted)';
+    }
+  }
+  // Re-render currency buttons with updated rates
+  renderCurrencyButtons();
+}
+
+function renderCurrencyButtons() {
+  const container = document.getElementById('currency-buttons');
+  if (!container) return;
+  container.innerHTML = CURRENCIES.map(c => `
+    <button onclick="selectCurrency('${c.id}')"
+      style="display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;
+             border:2px solid ${settings.currency===c.id ? 'var(--gold)' : 'var(--border)'};
+             background:${settings.currency===c.id ? 'rgba(201,168,76,0.1)' : 'var(--surface)'};
+             color:${settings.currency===c.id ? 'var(--gold-light)' : 'var(--text)'};
+             font-family:var(--font-body);font-size:0.82rem;cursor:pointer;width:100%;text-align:left;
+             transition:all 0.2s;margin-bottom:6px">
+      <span style="font-size:1.2rem">${c.flag}</span>
+      <div style="flex:1">
+        <div style="font-weight:600">${c.symbol} — ${c.name}</div>
+        <div style="font-size:0.7rem;color:var(--muted);margin-top:1px">1 € = ${c.rate >= 100 ? Math.round(c.rate).toLocaleString('es-AR') : c.id === 'EUR' ? '1' : c.rate.toFixed(4)} ${c.symbol}</div>
+      </div>
+      ${settings.currency===c.id ? '<span style="color:var(--gold);font-size:1rem">✓</span>' : ''}
+    </button>`).join('');
+}
+
+// Convert from EUR to selected currency and format
+function formatAmount(amountEUR) {
+  const cur = getCurrency();
+  const converted = amountEUR * cur.rate;
+  // Format based on magnitude
+  if (cur.id === 'ARS') {
+    return `${cur.symbol} ${Math.round(converted).toLocaleString('es-AR')}`;
+  }
+  return `${cur.symbol} ${converted.toLocaleString('es-AR', {minimumFractionDigits:2, maximumFractionDigits:2})}`;
+}
+
+function currencyLabel() {
+  const cur = getCurrency();
+  return `${cur.flag} ${cur.symbol} ${cur.name}`;
+}
+
+function saveSettings() { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); }
+
+function applyTheme(themeId, accentId, fontId, fontSize) {
+  const t = THEMES[themeId] || THEMES['pergamino'];
+  const a = ACCENTS.find(x=>x.id===accentId) || ACCENTS[0];
+  const f = FONTS.find(x=>x.id===fontId) || FONTS[0];
+  const root = document.documentElement;
+  root.style.setProperty('--bg', t.bg);
+  root.style.setProperty('--surface', t.surface);
+  root.style.setProperty('--surface2', t.surface2);
+  root.style.setProperty('--text', t.text);
+  root.style.setProperty('--muted', t.muted);
+  root.style.setProperty('--gold', a.primary);
+  root.style.setProperty('--gold-light', a.light);
+  root.style.setProperty('--teal', a.teal);
+  root.style.setProperty('--border', a.border);
+  root.style.setProperty('--font-display', f.display);
+  root.style.setProperty('--font-body', f.body);
+  document.body.style.fontSize = fontSize + 'px';
+  // Header bg
+  const header = document.querySelector('.app-header');
+  if (header) header.style.background = `linear-gradient(135deg, ${t.header} 0%, ${t.surface} 100%)`;
+  const nav = document.querySelector('.bottom-nav');
+  if (nav) nav.style.background = t.header;
+}
+
+function renderSettings() {
+  const el = document.getElementById('tab-settings');
+
+  // Theme swatches
+  const swatches = Object.entries(THEMES).map(([id, t]) => `
+    <div class="theme-swatch ${settings.theme===id?'active':''}" 
+         style="background:${t.surface}" onclick="selectTheme('${id}')">
+      <div class="swatch-preview">
+        ${t.dots.map(c=>`<div class="swatch-dot" style="background:${c}"></div>`).join('')}
+      </div>
+      <div class="swatch-name">${t.name}</div>
+    </div>`).join('');
+
+  // Accent buttons
+  const accentBtns = ACCENTS.map(a => `
+    <button class="accent-btn ${settings.accent===a.id?'active':''}"
+            style="background:${a.primary}"
+            onclick="selectAccent('${a.id}')"></button>`).join('');
+
+  // Font buttons
+  const fontBtns = FONTS.map(f => `
+    <button class="font-btn ${settings.font===f.id?'active':''}"
+            style="font-family:${f.display}"
+            onclick="selectFont('${f.id}')">${f.label}</button>`).join('');
+
+  // Currency buttons
+  const currencyBtns = CURRENCIES.map(c => `
+    <button onclick="selectCurrency('${c.id}')"
+      style="display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;
+             border:2px solid ${settings.currency===c.id ? 'var(--gold)' : 'var(--border)'};
+             background:${settings.currency===c.id ? 'rgba(201,168,76,0.1)' : 'var(--surface)'};
+             color:${settings.currency===c.id ? 'var(--gold-light)' : 'var(--text)'};
+             font-family:var(--font-body);font-size:0.82rem;cursor:pointer;width:100%;text-align:left;
+             transition:all 0.2s;margin-bottom:6px">
+      <span style="font-size:1.2rem">${c.flag}</span>
+      <div style="flex:1">
+        <div style="font-weight:600">${c.symbol} — ${c.name}</div>
+        <div style="font-size:0.7rem;color:var(--muted);margin-top:1px">1 € = ${c.rate >= 1 ? c.rate.toFixed(2) : c.rate} ${c.symbol}</div>
+      </div>
+      ${settings.currency===c.id ? '<span style="color:var(--gold);font-size:1rem">✓</span>' : ''}
+    </button>`).join('');
+
+  el.innerHTML = `
+    <div class="section-header"><span class="section-title">⚙️ Configuración</span></div>
+
+    <div class="settings-section">
+      <div class="settings-label">💱 Moneda de visualización</div>
+      <div style="background:var(--surface2);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:0.8rem;color:var(--muted);line-height:1.5">
+        Los montos en la app se mostrarán convertidos a <strong style="color:var(--gold-light)">${currencyLabel()}</strong>.<br>
+        <span id="rates-status" style="display:inline-block;margin-top:4px;font-size:0.72rem">⏳ Cargando tasas en tiempo real...</span>
+      </div>
+      <div id="currency-buttons">${currencyBtns}</div>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-label">🎨 Tema de color</div>
+      <div class="theme-grid">${swatches}</div>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-label">✨ Color de acento</div>
+      <div class="accent-row">${accentBtns}</div>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-label">🔤 Tipografía</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">${fontBtns}</div>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-label">🔡 Tamaño de texto</div>
+      <input type="range" class="size-slider" min="13" max="20" value="${settings.fontSize}"
+             oninput="selectSize(this.value)" onchange="selectSize(this.value)">
+      <div style="display:flex;justify-content:space-between;font-size:0.72rem;color:var(--muted);margin-top:4px">
+        <span>Pequeño</span><span id="font-size-label">${settings.fontSize}px</span><span>Grande</span>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-label">📱 Instalar como app</div>
+      <div id="pwa-install-btn" style="display:none;background:var(--surface2);border-radius:14px;padding:14px;margin-bottom:8px;flex-direction:column;gap:10px">
+        <div style="font-size:0.8rem;color:var(--muted);line-height:1.5">
+          Instalá la app en tu pantalla de inicio para usarla sin navegador, con acceso offline.
+        </div>
+        <button onclick="installPWA()"
+          style="width:100%;padding:11px;border-radius:10px;background:var(--teal);border:none;
+                 color:#fff;font-family:var(--font-body);font-weight:600;font-size:0.85rem;cursor:pointer">
+          📲 Instalar en este dispositivo
+        </button>
+      </div>
+      <div style="background:var(--surface2);border-radius:14px;padding:12px 14px;margin-bottom:16px;font-size:0.78rem;color:var(--muted);line-height:1.6">
+        <strong style="color:var(--text)">📱 iPhone:</strong> Abrí la app en Safari → tocá el ícono compartir → "Agregar a pantalla de inicio"<br>
+        <strong style="color:var(--text)">🤖 Android:</strong> Abrí en Chrome → menú (⋮) → "Agregar a pantalla de inicio" o usá el botón de arriba
+      </div>
+
+      <div class="settings-label">📤 Exportar y compartir</div>
+
+      <!-- Save as file -->
+      <div style="background:var(--surface2);border-radius:14px;padding:14px;margin-bottom:8px">
+        <div style="font-size:0.85rem;color:var(--text);font-weight:500;margin-bottom:10px">💾 Exportar archivo</div>
+        <button onclick="exportAsJSON()"
+          style="width:100%;padding:11px;border-radius:10px;background:var(--gold);border:none;
+                 color:#fff;font-family:var(--font-body);font-weight:600;font-size:0.85rem;cursor:pointer;margin-bottom:8px">
+          📦 Exportar datos (.json)
+        </button>
+        <button onclick="exportAsPDF()"
+          style="width:100%;padding:11px;border-radius:10px;background:#c0443a;border:none;
+                 color:#fff;font-family:var(--font-body);font-weight:600;font-size:0.85rem;cursor:pointer;margin-bottom:8px">
+          📄 Exportar como PDF
+        </button>
+        <button onclick="exportAsWord()"
+          style="width:100%;padding:11px;border-radius:10px;background:#1a5fa8;border:none;
+                 color:#fff;font-family:var(--font-body);font-weight:600;font-size:0.85rem;cursor:pointer">
+          📝 Exportar como Word (.docx)
+        </button>
+      </div>
+
+
+            <!-- Share summary -->
+      <div style="background:var(--surface2);border-radius:14px;padding:14px;margin-bottom:8px">
+        <div style="font-size:0.85rem;color:var(--text);font-weight:500;margin-bottom:4px">📋 Compartir resumen</div>
+        <div style="font-size:0.75rem;color:var(--muted);margin-bottom:12px;line-height:1.5">
+          Genera un resumen del itinerario listo para compartir por WhatsApp, mail o cualquier app.
+        </div>
+        <button onclick="copyItinerary()"
+          style="width:100%;padding:11px;border-radius:10px;background:none;
+                 border:1px solid var(--border);color:var(--text);
+                 font-family:var(--font-body);font-size:0.85rem;cursor:pointer">
+          📝 Copiar resumen al portapapeles
+        </button>
+      </div>
+
+      <!-- Import -->
+      <div style="background:var(--surface2);border-radius:14px;padding:14px">
+        <div style="font-size:0.85rem;color:var(--text);font-weight:500;margin-bottom:4px">📂 Importar datos</div>
+        <div style="font-size:0.75rem;color:var(--muted);margin-bottom:12px;line-height:1.5">
+          Cargá un archivo .json exportado anteriormente para restaurar un viaje.
+        </div>
+        <label style="display:block;width:100%;padding:11px;border-radius:10px;background:none;
+               border:1px dashed var(--border);color:var(--muted);font-family:var(--font-body);
+               font-size:0.85rem;cursor:pointer;text-align:center;box-sizing:border-box">
+          📂 Seleccionar archivo .json
+          <input type="file" accept=".json" onchange="importJSON(event)" style="display:none">
+        </label>
+      </div>
+    </div>
+      <div style="background:var(--surface2);border-radius:14px;padding:14px;margin-bottom:8px">
+        <div style="font-size:0.72rem;color:var(--muted);margin-bottom:6px">Nombre actual</div>
+        <div style="font-family:var(--font-display);font-size:1rem;color:var(--gold-light);margin-bottom:12px">
+          ✈️ ${settings.tripName}
+        </div>
+        <div class="input-group" style="margin-bottom:8px">
+          <label>Nuevo nombre del viaje</label>
+          <input id="new-trip-name" placeholder="ej. Road Trip USA 2027" value="${settings.tripName}">
+        </div>
+        <div class="input-group" style="margin-bottom:10px">
+          <label>Descripción / ruta (opcional)</label>
+          <input id="new-trip-subtitle" placeholder="ej. 🇺🇸 NYC → Chicago → LA" value="${settings.tripSubtitle}">
+        </div>
+        <button onclick="saveTripName()"
+          style="width:100%;padding:10px;border-radius:10px;background:var(--gold);border:none;
+                 color:#0a1220;font-family:var(--font-body);font-weight:600;font-size:0.85rem;cursor:pointer">
+          💾 Guardar nombre
+        </button>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-label">🗺️ Mis viajes</div>
+      <div style="margin-bottom:8px">
+        ${(settings.savedTrips||[]).length === 0
+          ? `<div style="font-size:0.8rem;color:var(--muted);padding:10px;text-align:center">No hay otros viajes guardados</div>`
+          : (settings.savedTrips||[]).map((t,i) => `
+            <div style="display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--surface2);
+                        border-radius:12px;margin-bottom:6px;border:1px solid var(--border)">
+              <span style="font-size:1.1rem">✈️</span>
+              <div style="flex:1">
+                <div style="font-size:0.85rem;color:var(--text);font-weight:500">${t.name}</div>
+                <div style="font-size:0.7rem;color:var(--muted);margin-top:1px">${t.subtitle||''}</div>
+              </div>
+              <button onclick="switchTrip(${i})"
+                style="background:var(--gold);border:none;color:#0a1220;border-radius:8px;
+                       padding:5px 12px;font-size:0.75rem;cursor:pointer;font-family:var(--font-body);font-weight:600">
+                Ir →
+              </button>
+              <button onclick="deleteTrip(${i})"
+                style="background:none;border:1px solid rgba(230,57,70,0.4);color:var(--red);border-radius:8px;
+                       padding:5px 10px;font-size:0.75rem;cursor:pointer;font-family:var(--font-body)">
+                🗑
+              </button>
+            </div>`).join('')
+        }
+      </div>
+      <button onclick="createNewTrip()"
+        style="width:100%;padding:12px;border-radius:12px;border:2px dashed var(--border);
+               background:none;color:var(--gold);font-family:var(--font-body);font-size:0.85rem;
+               cursor:pointer;font-weight:600;transition:all 0.2s"
+        onmouseover="this.style.borderColor='var(--gold)'" onmouseout="this.style.borderColor='var(--border)'">
+        + Crear nuevo viaje
+      </button>
+    </div>
+
+    <div class="settings-section">
+      <div class="settings-label">ℹ️ Información</div>
+      <div class="settings-info">
+        <p>Todos los datos se guardan en este dispositivo.<br>
+        Los cambios de apariencia se aplican en tiempo real.</p>
+      </div>
+
+    </div>`;
+
+  // Hide FAB on settings
+  const fab = document.getElementById('main-fab');
+  if (fab) fab.style.display = 'none';
+}
+
+function selectCurrency(id) {
+  settings.currency = id;
+  saveSettings();
+  renderSettings();
+  // Refresh money-related tabs
+  if (currentTab === 'budget') renderBudget();
+  if (currentTab === 'expenses') renderExpenses();
+  if (currentTab === 'transport') renderTransport();
+}
+
+function selectTheme(id) {
+  settings.theme = id;
+  saveSettings();
+  applyTheme(settings.theme, settings.accent, settings.font, settings.fontSize);
+  renderSettings();
+}
+function selectAccent(id) {
+  settings.accent = id;
+  saveSettings();
+  applyTheme(settings.theme, settings.accent, settings.font, settings.fontSize);
+  renderSettings();
+}
+function selectFont(id) {
+  settings.font = id;
+  saveSettings();
+  applyTheme(settings.theme, settings.accent, settings.font, settings.fontSize);
+  renderSettings();
+}
+function selectSize(val) {
+  settings.fontSize = parseInt(val);
+  saveSettings();
+  applyTheme(settings.theme, settings.accent, settings.font, settings.fontSize);
+  const lbl = document.getElementById('font-size-label');
+  if (lbl) lbl.textContent = val + 'px';
+}
+// ════════════════════════════════════════════════════
+// EXPORT / SHARE / IMPORT
+// ════════════════════════════════════════════════════
+
+function exportAsHTML() {
+  const safeName = settings.tripName.replace(/[^a-zA-Z0-9_\-áéíóúÁÉÍÓÚñÑ ]/g,'').trim().replace(/ /g,'_') || 'MiViaje';
+  // Encode data as base64 to avoid any escaping issues
+  const sB64 = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+  const cB64 = btoa(unescape(encodeURIComponent(JSON.stringify(settings))));
+  // Read own source via fetch (works for local files opened via browser)
+  fetch(location.href)
+    .then(r => r.text())
+    .then(src => {
+      // Remove any previous injected bootstrap block
+      src = src.replace(/<!-- EXPORT_DATA_START -->[\s\S]*?<!-- EXPORT_DATA_END -->\n?/g, '');
+      const inject = '<!-- EXPORT_DATA_START -->\n<script>\n(function(){try{' +
+        'localStorage.setItem(\'' + 'gran_tour_2026_v2' + '\',decodeURIComponent(escape(atob(\'' + sB64 + '\'))));' +
+        'localStorage.setItem(\'' + 'gran_tour_settings_v1' + '\',decodeURIComponent(escape(atob(\'' + cB64 + '\'))));}catch(e){}})();' +
+        '\n<\/script>\n<!-- EXPORT_DATA_END -->';
+      const out = src.replace('</body>', inject + '\n</body>');
+      const blob = new Blob([out], {type:'text/html;charset=utf-8'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = safeName + '.html'; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      showToast('✅ Archivo descargado');
+    })
+    .catch(() => {
+      // Fallback when fetch is blocked (e.g. opened directly as file://)
+      // Export just the data as JSON instead
+      exportAsJSON();
+      showToast('⚠️ No se pudo exportar el HTML. Se descargó el backup JSON en su lugar.');
+    });
+}
+
+function exportAsJSON() {
+  const data = {
+    tripName: settings.tripName,
+    tripSubtitle: settings.tripSubtitle,
+    exportDate: new Date().toLocaleDateString('es-AR'),
+    state,
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const safeName = settings.tripName.replace(/[^a-zA-Z0-9_\-áéíóúÁÉÍÓÚñÑ ]/g,'').trim().replace(/ /g,'_');
+  a.href = url;
+  a.download = `${safeName || 'MiViaje'}_datos.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ── EXPORT BALANCE / LIQUIDACIÓN PDF ────────────────────────────────────────
+function exportBalancePDF() {
+  if (state.users.length === 0) { showToast('⚠️ No hay viajeros registrados'); return; }
+  if (state.expenses.length === 0) { showToast('⚠️ No hay gastos registrados'); return; }
+
+  const cur = getCurrency();
+  const n = state.users.length;
+
+  // ── Totales por persona ──
+  const totalPaid = {};
+  state.users.forEach(u => totalPaid[u] = 0);
+  state.expenses.forEach(e => { if (totalPaid[e.payer] !== undefined) totalPaid[e.payer] += e.amount; });
+  const grandTotal = Object.values(totalPaid).reduce((a,b)=>a+b,0);
+  const perPerson = grandTotal / n;
+
+  const balances = state.users.map(u => ({
+    name: u,
+    paid: totalPaid[u] || 0,
+    balance: (totalPaid[u] || 0) - perPerson
+  }));
+
+  // ── Algoritmo de liquidación mínima ──
+  // Debtors (balance < 0) pagan a creditors (balance > 0)
+  const debtors  = balances.filter(b => b.balance < -0.005).map(b => ({ ...b }));
+  const creditors= balances.filter(b => b.balance >  0.005).map(b => ({ ...b }));
+  const transfers = [];
+  let di = 0, ci = 0;
+  while (di < debtors.length && ci < creditors.length) {
+    const amount = Math.min(Math.abs(debtors[di].balance), creditors[ci].balance);
+    transfers.push({ from: debtors[di].name, to: creditors[ci].name, amount });
+    debtors[di].balance  += amount;
+    creditors[ci].balance -= amount;
+    if (Math.abs(debtors[di].balance)  < 0.005) di++;
+    if (Math.abs(creditors[ci].balance)< 0.005) ci++;
+  }
+
+  // ── Gastos por categoría ──
+  const byCat = {};
+  state.expenses.forEach(e => { byCat[e.cat||'Otro'] = (byCat[e.cat||'Otro']||0) + e.amount; });
+  const catRows = Object.entries(byCat).sort((a,b)=>b[1]-a[1])
+    .map(([cat, amt]) => `<tr><td>${cat}</td><td style="text-align:right">${formatAmount(amt)}</td><td style="text-align:right">${((amt/grandTotal)*100).toFixed(1)}%</td></tr>`).join('');
+
+  // ── Gastos por viajero ──
+  const byUserCat = {};
+  state.users.forEach(u => byUserCat[u] = {});
+  state.expenses.forEach(e => {
+    if (!byUserCat[e.payer]) return;
+    byUserCat[e.payer][e.cat||'Otro'] = (byUserCat[e.payer][e.cat||'Otro']||0) + e.amount;
+  });
+
+  // ── Detalle de gastos (tabla completa) ──
+  const expRows = state.expenses.slice().reverse().map((e,i) => `
+    <tr style="${i%2===0?'background:#fdf8f2':''}">
+      <td>${e.date||''}</td>
+      <td>${e.cat||''} ${e.desc||''}</td>
+      <td>${e.city||''}</td>
+      <td>${e.payer||''}</td>
+      <td style="text-align:right;font-weight:600">${formatAmount(e.amount)}</td>
+    </tr>`).join('');
+
+  // ── Balance cards HTML ──
+  const balanceCards = balances.map(b => {
+    const isPositive = b.balance >= 0;
+    const userExpenses = state.expenses.filter(e => e.payer === b.name);
+    const expCount = userExpenses.length;
+    const catBreakdown = Object.entries(byUserCat[b.name]||{})
+      .sort((a,b)=>b[1]-a[1]).slice(0,4)
+      .map(([cat,amt])=>`<span style="background:#ede5d8;padding:2px 6px;border-radius:4px;margin-right:4px;font-size:8pt">${cat} ${formatAmount(amt)}</span>`).join('');
+    return `
+    <div style="background:${isPositive?'#edfaea':'#fff4f4'};border:2px solid ${isPositive?'#4a8c3f':'#c0443a'};border-radius:12px;padding:14px 16px;margin-bottom:10px;page-break-inside:avoid">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <div style="font-family:'Outfit',sans-serif;font-size:14pt;font-weight:700;color:#2a1f10">👤 ${b.name}</div>
+        <div style="font-family:'Outfit',sans-serif;font-size:16pt;font-weight:700;color:${isPositive?'#2d6a2d':'#c0443a'}">
+          ${isPositive ? `✅ Le deben ${formatAmount(b.balance)}` : `⚠️ Debe ${formatAmount(Math.abs(b.balance))}`}
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;font-size:9pt;margin-bottom:8px">
+        <div style="background:rgba(0,0,0,0.04);border-radius:6px;padding:6px 8px">
+          <div style="color:#9b7f60;font-size:8pt;margin-bottom:2px">TOTAL PAGADO</div>
+          <div style="font-weight:700;color:#3b2e1e">${formatAmount(b.paid)}</div>
+        </div>
+        <div style="background:rgba(0,0,0,0.04);border-radius:6px;padding:6px 8px">
+          <div style="color:#9b7f60;font-size:8pt;margin-bottom:2px">LE CORRESPONDE</div>
+          <div style="font-weight:700;color:#3b2e1e">${formatAmount(perPerson)}</div>
+        </div>
+        <div style="background:rgba(0,0,0,0.04);border-radius:6px;padding:6px 8px">
+          <div style="color:#9b7f60;font-size:8pt;margin-bottom:2px">GASTOS CARGADOS</div>
+          <div style="font-weight:700;color:#3b2e1e">${expCount} operaciones</div>
+        </div>
+      </div>
+      ${catBreakdown ? `<div style="margin-top:4px">${catBreakdown}</div>` : ''}
+    </div>`;
+  }).join('');
+
+  // ── Transferencias HTML ──
+  const transferHTML = transfers.length === 0
+    ? `<div style="text-align:center;color:#4a8c3f;font-size:11pt;padding:16px;background:#edfaea;border-radius:10px">✅ Todos los gastos están equilibrados</div>`
+    : transfers.map(t => `
+      <div style="display:flex;align-items:center;gap:12px;background:#fff4e0;border:1px solid #e8c9a0;border-radius:10px;padding:12px 14px;margin-bottom:8px;page-break-inside:avoid">
+        <div style="font-size:22pt">💸</div>
+        <div style="flex:1">
+          <div style="font-family:'Outfit',sans-serif;font-size:12pt;font-weight:700;color:#3b2e1e">
+            ${t.from} <span style="color:#9b7f60">→</span> ${t.to}
+          </div>
+          <div style="font-size:9pt;color:#9b7f60;margin-top:2px">${t.from} le debe pagar a ${t.to}</div>
+        </div>
+        <div style="font-family:'Outfit',sans-serif;font-size:18pt;font-weight:700;color:#b07d48">${formatAmount(t.amount)}</div>
+      </div>`).join('');
+
+  const exportDate = new Date().toLocaleDateString('es-AR', {day:'2-digit',month:'long',year:'numeric'});
+
+  const html = `<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Liquidación — ${settings.tripName}</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=Nunito:wght@400;600&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Nunito', sans-serif; color: #2a1f10; background: #fff; font-size: 10pt; line-height: 1.5; }
+
+  .cover { background: linear-gradient(135deg, #6b4226 0%, #3b2010 100%); color: #fff; padding: 36px 40px 32px; }
+  .cover h1 { font-family: 'Outfit', sans-serif; font-size: 24pt; font-weight: 700; margin-bottom: 4px; }
+  .cover p { font-size: 10pt; opacity: 0.8; }
+  .cover .meta { margin-top: 14px; font-size: 8.5pt; opacity: 0.6; }
+
+  .section { padding: 0 40px; margin-top: 28px; }
+  h2 { font-family: 'Outfit', sans-serif; font-size: 13pt; font-weight: 700; color: #6b4226;
+       border-bottom: 2px solid #e8c9a0; padding-bottom: 5px; margin-bottom: 14px; }
+
+  .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 24px; }
+  .summary-box { background: linear-gradient(135deg, #fdf8f2, #ede5d8); border: 1px solid #d4b896;
+                  border-radius: 10px; padding: 14px 16px; text-align: center; }
+  .summary-val { font-family: 'Outfit', sans-serif; font-size: 16pt; font-weight: 700; color: #6b4226; }
+  .summary-lbl { font-size: 8pt; color: #9b7f60; margin-top: 2px; text-transform: uppercase; letter-spacing: 0.05em; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 9pt; margin-bottom: 10px; }
+  th { background: #6b4226; color: #fff; padding: 7px 10px; text-align: left;
+       font-family: 'Outfit', sans-serif; font-size: 8.5pt; }
+  td { padding: 6px 10px; border-bottom: 1px solid #ede5d8; }
+
+  .footer { text-align:center; font-size:8pt; color:#bbb; padding:20px 40px 28px; margin-top:20px; border-top:1px solid #ede5d8; }
+  @media print { body { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    .no-break { page-break-inside: avoid; } }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <h1>💸 Liquidación de Gastos</h1>
+  <p>✈️ ${settings.tripName}</p>
+  ${settings.tripSubtitle ? `<p style="opacity:0.7;font-size:9pt">${settings.tripSubtitle}</p>` : ''}
+  <div class="meta">Generado el ${exportDate} · Moneda: ${cur.symbol} ${cur.name} · ${n} viajero${n!==1?'s':''}</div>
+</div>
+
+<div class="section">
+  <div style="margin-top:20px" class="no-break">
+    <div class="summary-grid">
+      <div class="summary-box">
+        <div class="summary-val">${formatAmount(grandTotal)}</div>
+        <div class="summary-lbl">Total gastado</div>
+      </div>
+      <div class="summary-box">
+        <div class="summary-val">${formatAmount(perPerson)}</div>
+        <div class="summary-lbl">Por persona</div>
+      </div>
+      <div class="summary-box">
+        <div class="summary-val">${state.expenses.length}</div>
+        <div class="summary-lbl">Operaciones</div>
+      </div>
+    </div>
+  </div>
+
+  <h2>👥 Balance por viajero</h2>
+  ${balanceCards}
+
+  <h2>💸 Transferencias para liquidar</h2>
+  <p style="font-size:9pt;color:#9b7f60;margin-bottom:12px">Mínima cantidad de transferencias necesarias para equilibrar todos los gastos.</p>
+  ${transferHTML}
+
+  <h2 style="margin-top:28px">📊 Gastos por categoría</h2>
+  <table>
+    <thead><tr><th>Categoría</th><th style="text-align:right">Total</th><th style="text-align:right">% del viaje</th></tr></thead>
+    <tbody>${catRows}</tbody>
+    <tfoot><tr style="font-weight:700;background:#fdf8f2"><td>TOTAL</td><td style="text-align:right">${formatAmount(grandTotal)}</td><td style="text-align:right">100%</td></tr></tfoot>
+  </table>
+
+  <h2 style="margin-top:28px">🧾 Detalle completo de gastos</h2>
+  <table>
+    <thead><tr><th>Fecha</th><th>Descripción</th><th>Ciudad</th><th>Pagó</th><th style="text-align:right">Monto</th></tr></thead>
+    <tbody>${expRows}</tbody>
+    <tfoot><tr style="font-weight:700;background:#fdf8f2"><td colspan="4">TOTAL</td><td style="text-align:right">${formatAmount(grandTotal)}</td></tr></tfoot>
+  </table>
+</div>
+
+<div class="footer">Generado con ${settings.tripName} App · ${exportDate}</div>
+</body></html>`;
+
+  const win = window.open('', '_blank');
+  if (!win) { showToast('⚠️ Permitir popups para generar PDF'); return; }
+  win.document.write(html);
+  win.document.close();
+  win.onload = () => { win.focus(); setTimeout(() => win.print(), 400); };
+  showToast('📄 Abriendo planilla de liquidación...');
+}
+
+// ── EXPORT PDF ──────────────────────────────────────────────────────────────
+function exportAsPDF() {
+  const safeName = settings.tripName.replace(/[^a-zA-Z0-9_\-áéíóúÁÉÍÓÚñÑ ]/g,'').trim();
+  const cur = getCurrency();
+  const totalMin = state.budget.reduce((s,b)=>s+b.min,0);
+  const totalMax = state.budget.reduce((s,b)=>s+b.max,0);
+  const totalExp = state.expenses.reduce((s,e)=>s+e.amount,0);
+
+  const transportRows = state.transport.map(t => `
+    <tr>
+      <td>${t.type||''}</td>
+      <td>${t.from||''} → ${t.to||''}</td>
+      <td>${t.dateDep||''}</td>
+      <td>${t.timeDep||''} → ${t.timeArr||''}</td>
+      <td>${t.number||''}</td>
+      <td>${t.price ? formatAmount(t.price) : '—'}</td>
+    </tr>`).join('');
+
+  const dayRows = state.days.map(d => `
+    <div class="pdf-day">
+      <div class="pdf-day-title">${d.flag||''} ${d.city||''} <span class="pdf-day-dates">${d.dates||''} · ${d.nights||''}</span></div>
+      ${d.hotel ? `<div class="pdf-hotel">🏨 ${d.hotel}</div>` : ''}
+      ${d.activities && d.activities.length ? `<ul>${d.activities.map(a=>`<li>${a}</li>`).join('')}</ul>` : ''}
+      ${d.tip ? `<div class="pdf-tip">💡 ${d.tip}</div>` : ''}
+      ${d.warn ? `<div class="pdf-warn">⚠️ ${d.warn}</div>` : ''}
+    </div>`).join('');
+
+  const budgetRows = state.budget.map(b => `
+    <tr><td>${b.category||b.cat||''}</td><td>${formatAmount(b.min)} – ${formatAmount(b.max)}</td></tr>`).join('');
+
+  const expenseRows = state.expenses.length ? state.expenses.map(e => `
+    <tr><td>${e.date||''}</td><td>${e.desc||''}</td><td>${e.payer||''}</td><td>${e.category||''}</td><td>${formatAmount(e.amount)}</td></tr>`).join('') : '<tr><td colspan="5" style="color:#999;text-align:center">Sin gastos registrados</td></tr>';
+
+  const checkDone = state.checklist.filter(c=>c.done);
+  const checkPending = state.checklist.filter(c=>!c.done);
+
+  const html = `<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>${settings.tripName}</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&family=Nunito:wght@400;600&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Nunito', sans-serif; color: #2a1f10; background: #fff; font-size: 11pt; line-height: 1.5; }
+  .cover { background: linear-gradient(135deg, #b07d48 0%, #6b4226 100%); color: #fff; padding: 48px 40px 40px; margin-bottom: 32px; }
+  .cover h1 { font-family: 'Outfit', sans-serif; font-size: 28pt; font-weight: 700; margin-bottom: 8px; }
+  .cover p { font-size: 11pt; opacity: 0.85; }
+  .cover .meta { margin-top: 16px; font-size: 9pt; opacity: 0.7; }
+  h2 { font-family: 'Outfit', sans-serif; font-size: 15pt; font-weight: 700; color: #6b4226; border-bottom: 2px solid #e8c9a0; padding-bottom: 6px; margin: 28px 0 14px; }
+  .section { padding: 0 40px; }
+  .pdf-day { background: #fdf8f2; border-left: 4px solid #b07d48; border-radius: 0 8px 8px 0; padding: 12px 14px; margin-bottom: 12px; page-break-inside: avoid; }
+  .pdf-day-title { font-family: 'Outfit', sans-serif; font-size: 12pt; font-weight: 700; color: #3b2e1e; margin-bottom: 4px; }
+  .pdf-day-dates { font-size: 9pt; color: #9b7f60; font-weight: 400; }
+  .pdf-hotel { font-size: 9.5pt; color: #6b4226; margin: 4px 0; }
+  ul { padding-left: 18px; margin: 6px 0; }
+  li { font-size: 9.5pt; margin-bottom: 2px; }
+  .pdf-tip { font-size: 9pt; color: #8a6030; background: #fff8ee; border-radius: 6px; padding: 6px 10px; margin-top: 6px; }
+  .pdf-warn { font-size: 9pt; color: #a03020; background: #fff0ee; border-radius: 6px; padding: 6px 10px; margin-top: 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: 9pt; margin-bottom: 12px; }
+  th { background: #6b4226; color: #fff; padding: 7px 10px; text-align: left; font-family: 'Outfit', sans-serif; font-size: 9pt; }
+  td { padding: 6px 10px; border-bottom: 1px solid #ede5d8; }
+  tr:nth-child(even) td { background: #fdf8f2; }
+  .checklist-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .check-item { font-size: 9pt; padding: 5px 8px; border-radius: 6px; }
+  .check-done { background: #edfaea; color: #2d6a2d; }
+  .check-pending { background: #fff4e0; color: #7a4e10; }
+  .summary-box { background: linear-gradient(135deg, #fdf8f2 0%, #ede5d8 100%); border: 2px solid #b07d48; border-radius: 10px; padding: 16px 20px; margin-bottom: 20px; }
+  .summary-total { font-family: 'Outfit', sans-serif; font-size: 20pt; font-weight: 700; color: #6b4226; }
+  .summary-sub { font-size: 9pt; color: #9b7f60; margin-top: 2px; }
+  .footer { text-align: center; font-size: 8pt; color: #bbb; padding: 24px 40px 32px; margin-top: 20px; border-top: 1px solid #ede5d8; }
+  @media print { body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+</style>
+</head>
+<body>
+<div class="cover">
+  <h1>✈️ ${settings.tripName}</h1>
+  <p>${settings.tripSubtitle||''}</p>
+  <div class="meta">Exportado el ${new Date().toLocaleDateString('es-AR', {day:'2-digit',month:'long',year:'numeric'})} · Moneda: ${cur.symbol} ${cur.name}</div>
+</div>
+
+<div class="section">
+  <h2>📅 Itinerario</h2>
+  ${dayRows || '<p style="color:#999">Sin días cargados</p>'}
+
+  <h2>🚆 Transportes</h2>
+  ${state.transport.length ? `<table><thead><tr><th>Tipo</th><th>Ruta</th><th>Fecha</th><th>Horarios</th><th>Servicio</th><th>Precio</th></tr></thead><tbody>${transportRows}</tbody></table>` : '<p style="color:#999">Sin transportes cargados</p>'}
+
+  <h2>💰 Presupuesto estimado</h2>
+  <div class="summary-box">
+    <div class="summary-total">${formatAmount(totalMin)} – ${formatAmount(totalMax)}</div>
+    <div class="summary-sub">Por persona · 4 personas: ${formatAmount(totalMin*4)} – ${formatAmount(totalMax*4)}</div>
+  </div>
+  ${state.budget.length ? `<table><thead><tr><th>Categoría</th><th>Estimado</th></tr></thead><tbody>${budgetRows}</tbody></table>` : ''}
+
+  <h2>🧾 Gastos registrados</h2>
+  ${totalExp > 0 ? `<p style="margin-bottom:10px;font-size:10pt">Total gastado: <strong style="color:#6b4226">${formatAmount(totalExp)}</strong></p>` : ''}
+  <table><thead><tr><th>Fecha</th><th>Descripción</th><th>Pagó</th><th>Categoría</th><th>Monto</th></tr></thead><tbody>${expenseRows}</tbody></table>
+
+  <h2>✅ Checklist de reservas</h2>
+  <div style="margin-bottom:8px;font-size:9pt;color:#9b7f60">${checkDone.length} completadas · ${checkPending.length} pendientes</div>
+  <div class="checklist-grid">
+    ${checkPending.map(c=>`<div class="check-item check-pending">❌ ${c.text}</div>`).join('')}
+    ${checkDone.map(c=>`<div class="check-item check-done">✅ ${c.text}</div>`).join('')}
+  </div>
+</div>
+
+<div class="footer">Generado con ${settings.tripName} App</div>
+</body></html>`;
+
+  const win = window.open('', '_blank');
+  if (!win) { showToast('⚠️ Permitir popups para exportar PDF'); return; }
+  win.document.write(html);
+  win.document.close();
+  win.onload = () => {
+    win.focus();
+    setTimeout(() => { win.print(); }, 400);
+  };
+  showToast('📄 Se abrió la vista de impresión — guardá como PDF');
+}
+
+// ── EXPORT WORD (.docx) ──────────────────────────────────────────────────────
+async function exportAsWord() {
+  showToast('⏳ Generando Word...');
+  const cur = getCurrency();
+
+  // Load docx library if not already loaded
+  if (!window.docx) {
+    await new Promise((res, rej) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/docx/8.5.0/docx.umd.min.js';
+      s.onload = res; s.onerror = rej;
+      document.head.appendChild(s);
+    });
+  }
+
+  const { Document, Packer, Paragraph, TextRun, HeadingLevel, Table, TableRow, TableCell,
+          WidthType, BorderStyle, AlignmentType, ShadingType, Header, Footer,
+          PageBreak, Spacing } = window.docx;
+
+  const brown = '6B4226', gold = 'B07D48', cream = 'FDF8F2', lightBrown = 'EDE5D8';
+
+  const heading = (text, level=1) => new Paragraph({
+    text, heading: level===1 ? HeadingLevel.HEADING_1 : HeadingLevel.HEADING_2,
+    spacing: { before: level===1 ? 320 : 200, after: 120 },
+    border: level===1 ? { bottom: { color: gold, size: 12, space: 4, style: BorderStyle.SINGLE } } : {},
+    run: { color: brown, bold: true }
+  });
+
+  const para = (text, opts={}) => new Paragraph({
+    children: [new TextRun({ text, size: 20, color: opts.color||'2A1F10', bold: opts.bold||false, italics: opts.italic||false })],
+    spacing: { after: opts.spaceAfter||80 }
+  });
+
+  const bullet = (text) => new Paragraph({
+    children: [new TextRun({ text: `• ${text}`, size: 20, color: '2A1F10' })],
+    spacing: { after: 60 }, indent: { left: 360 }
+  });
+
+  const tableHeader = (cells) => new TableRow({
+    children: cells.map(c => new TableCell({
+      children: [new Paragraph({ children: [new TextRun({ text: c, bold: true, size: 18, color: 'FFFFFF' })], alignment: AlignmentType.LEFT })],
+      shading: { fill: brown, type: ShadingType.SOLID, color: brown },
+      margins: { top: 80, bottom: 80, left: 100, right: 100 }
+    }))
+  });
+
+  const tableRow = (cells, even=false) => new TableRow({
+    children: cells.map(c => new TableCell({
+      children: [new Paragraph({ children: [new TextRun({ text: String(c||'—'), size: 18, color: '2A1F10' })], alignment: AlignmentType.LEFT })],
+      shading: even ? { fill: 'FDF8F2', type: ShadingType.SOLID, color: 'FDF8F2' } : {},
+      margins: { top: 60, bottom: 60, left: 100, right: 100 }
+    }))
+  });
+
+  const children = [];
+
+  // Title
+  children.push(new Paragraph({
+    children: [new TextRun({ text: `✈️ ${settings.tripName}`, bold: true, size: 52, color: brown })],
+    alignment: AlignmentType.CENTER, spacing: { before: 0, after: 120 }
+  }));
+  if (settings.tripSubtitle) {
+    children.push(new Paragraph({
+      children: [new TextRun({ text: settings.tripSubtitle, size: 22, color: '9B7F60', italics: true })],
+      alignment: AlignmentType.CENTER, spacing: { after: 80 }
+    }));
+  }
+  children.push(new Paragraph({
+    children: [new TextRun({ text: `Exportado el ${new Date().toLocaleDateString('es-AR', {day:'2-digit',month:'long',year:'numeric'})} · ${cur.symbol} ${cur.name}`, size: 18, color: '9B7F60' })],
+    alignment: AlignmentType.CENTER, spacing: { after: 400 }
+  }));
+
+  // Itinerario
+  children.push(heading('📅 Itinerario'));
+  if (state.days.length === 0) {
+    children.push(para('Sin días cargados.', { color: '999999' }));
+  } else {
+    state.days.forEach(d => {
+      children.push(new Paragraph({
+        children: [new TextRun({ text: `${d.flag||''} ${d.city||''}`, bold: true, size: 26, color: brown }),
+                   new TextRun({ text: `  ${d.dates||''} · ${d.nights||''}`, size: 18, color: '9B7F60' })],
+        spacing: { before: 200, after: 80 }
+      }));
+      if (d.hotel) children.push(para(`🏨 ${d.hotel}`, { color: '6B4226', italic: true }));
+      (d.activities||[]).forEach(a => children.push(bullet(a)));
+      if (d.tip) children.push(para(`💡 ${d.tip}`, { color: '8A6030' }));
+      if (d.warn) children.push(para(`⚠️ ${d.warn}`, { color: 'A03020' }));
+    });
+  }
+
+  // Transportes
+  children.push(heading('🚆 Transportes'));
+  if (state.transport.length === 0) {
+    children.push(para('Sin transportes cargados.', { color: '999999' }));
+  } else {
+    const tTable = new Table({
+      width: { size: 100, type: WidthType.PERCENTAGE },
+      rows: [
+        tableHeader(['Tipo', 'Ruta', 'Fecha', 'Horario', 'Servicio / Asiento', 'Precio']),
+        ...state.transport.map((t, i) => tableRow([
+          t.type||'',
+          `${t.from||''} → ${t.to||''}`,
+          t.dateDep||'',
+          `${t.timeDep||''} → ${t.timeArr||''}`,
+          `${t.number||''}${t.seat?' · '+t.seat:''}`,
+          t.price ? formatAmount(t.price) : '—'
+        ], i%2===1))
+      ]
+    });
+    children.push(tTable);
+  }
+
+  // Presupuesto
+  children.push(heading('💰 Presupuesto estimado'));
+  const totalMin = state.budget.reduce((s,b)=>s+b.min,0);
+  const totalMax = state.budget.reduce((s,b)=>s+b.max,0);
+  children.push(new Paragraph({
+    children: [new TextRun({ text: `${formatAmount(totalMin)} – ${formatAmount(totalMax)}`, bold: true, size: 36, color: brown })],
+    spacing: { after: 60 }
+  }));
+  children.push(para(`Por persona · 4 personas: ${formatAmount(totalMin*4)} – ${formatAmount(totalMax*4)}`, { color: '9B7F60' }));
+  if (state.budget.length > 0) {
+    const bTable = new Table({
+      width: { size: 60, type: WidthType.PERCENTAGE },
+      rows: [
+        tableHeader(['Categoría', 'Estimado (por persona)']),
+        ...state.budget.map((b,i) => tableRow([b.category||b.cat||'', `${formatAmount(b.min)} – ${formatAmount(b.max)}`], i%2===1))
+      ]
+    });
+    children.push(bTable);
+  }
+
+  // Gastos
+  children.push(heading('🧾 Gastos registrados'));
+  const totalExp = state.expenses.reduce((s,e)=>s+e.amount,0);
+  if (totalExp > 0) children.push(para(`Total gastado: ${formatAmount(totalExp)}`, { bold: true, color: brown }));
+  if (state.expenses.length === 0) {
+    children.push(para('Sin gastos registrados.', { color: '999999' }));
+  } else {
+    const eTable = new Table({
+      width: { size: 100, type: WidthType.PERCENTAGE },
+      rows: [
+        tableHeader(['Fecha', 'Descripción', 'Pagó', 'Categoría', 'Monto']),
+        ...state.expenses.map((e,i) => tableRow([e.date||'', e.desc||'', e.payer||'', e.category||'', formatAmount(e.amount)], i%2===1))
+      ]
+    });
+    children.push(eTable);
+  }
+
+  // Checklist
+  children.push(heading('✅ Checklist de reservas'));
+  const checkPending = state.checklist.filter(c=>!c.done);
+  const checkDone = state.checklist.filter(c=>c.done);
+  if (checkPending.length > 0) {
+    children.push(para('Pendientes:', { bold: true, color: '7A4E10' }));
+    checkPending.forEach(c => children.push(bullet(`❌ ${c.text}`)));
+  }
+  if (checkDone.length > 0) {
+    children.push(para('Completadas:', { bold: true, color: '2D6A2D', spaceAfter: 40 }));
+    checkDone.forEach(c => children.push(bullet(`✅ ${c.text}`)));
+  }
+  if (state.checklist.length === 0) children.push(para('Sin items en el checklist.', { color: '999999' }));
+
+  const doc = new Document({
+    creator: settings.tripName,
+    title: settings.tripName,
+    description: settings.tripSubtitle||'',
+    sections: [{ children }]
+  });
+
+  const blob = await Packer.toBlob(doc);
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const safeName = settings.tripName.replace(/[^a-zA-Z0-9_\-áéíóúÁÉÍÓÚñÑ ]/g,'').trim().replace(/ /g,'_');
+  a.href = url;
+  a.download = `${safeName||'MiViaje'}_itinerario.docx`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('✅ Word descargado correctamente');
+}
+
+function buildItinerarySummary() {
+  const cur = getCurrency();
+  let txt = `✈️ *${settings.tripName}*\n`;
+  if (settings.tripSubtitle) txt += `${settings.tripSubtitle}\n`;
+  txt += `\n`;
+
+  txt += `📅 *ITINERARIO*\n`;
+  txt += `${'─'.repeat(30)}\n`;
+  state.days.forEach(d => {
+    txt += `\n${d.flag} *${d.city}* — ${d.dates} (${d.nights})\n`;
+    if (d.hotel) txt += `🏨 ${d.hotel}\n`;
+    d.activities.slice(0,3).forEach(a => txt += `  • ${a}\n`);
+    if (d.activities.length > 3) txt += `  • ...y ${d.activities.length - 3} más\n`;
+  });
+
+  txt += `\n💰 *PRESUPUESTO ESTIMADO* (por persona)\n`;
+  txt += `${'─'.repeat(30)}\n`;
+  const totalMin = state.budget.reduce((s,b)=>s+b.min,0);
+  const totalMax = state.budget.reduce((s,b)=>s+b.max,0);
+  txt += `${formatAmount(totalMin)} – ${formatAmount(totalMax)}\n`;
+
+  if (state.expenses.length > 0) {
+    const total = state.expenses.reduce((s,e)=>s+e.amount,0);
+    txt += `\n🧾 *GASTOS REGISTRADOS*\n`;
+    txt += `${'─'.repeat(30)}\n`;
+    txt += `Total: ${formatAmount(total)}\n`;
+    const byUser = {};
+    state.users.forEach(u => byUser[u] = 0);
+    state.expenses.forEach(e => { if(byUser[e.payer]!==undefined) byUser[e.payer]+=e.amount; });
+    const perPerson = total / (state.users.length||1);
+    state.users.forEach(u => {
+      const bal = (byUser[u]||0) - perPerson;
+      txt += `  • ${u}: ${bal>=0?'✅ le deben':'⚠️ debe'} ${formatAmount(Math.abs(bal))}\n`;
+    });
+  }
+
+  txt += `\n✅ *RESERVAS PENDIENTES*\n`;
+  txt += `${'─'.repeat(30)}\n`;
+  state.checklist.filter(c=>!c.done).forEach(c => txt += `  ❌ ${c.text}\n`);
+  state.checklist.filter(c=>c.done).forEach(c => txt += `  ✅ ${c.text}\n`);
+
+  txt += `\n_Generado con ${settings.tripName} App_`;
+  return txt;
+}
+
+function shareItinerary() {
+  const text = buildItinerarySummary();
+  if (navigator.share) {
+    navigator.share({ title: settings.tripName, text }).catch(()=>{});
+  } else {
+    // Fallback: open WhatsApp Web
+    const encoded = encodeURIComponent(text);
+    window.open(`https://wa.me/?text=${encoded}`, '_blank');
+  }
+}
+
+function copyItinerary() {
+  const text = buildItinerarySummary();
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => {
+      showToast('✅ Copiado al portapapeles');
+    }).catch(() => fallbackCopy(text));
+  } else {
+    fallbackCopy(text);
+  }
+}
+
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  document.execCommand('copy');
+  document.body.removeChild(ta);
+  showToast('✅ Copiado al portapapeles');
+}
+
+function importJSON(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!data.state) throw new Error('Formato inválido');
+      showConfirm('📂', `¿Importar "${data.tripName || 'Viaje'}"? Los datos actuales se reemplazarán.`, () => {
+        if (data.tripName) { settings.tripName = data.tripName; settings.tripSubtitle = data.tripSubtitle || ''; }
+        saveSettings();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data.state));
+        location.reload();
+      });
+    } catch {
+      showToast('❌ Archivo inválido. Asegurate de usar un .json exportado desde esta app.');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function showToast(msg) {
+  let toast = document.getElementById('app-toast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'app-toast';
+    toast.style.cssText = `position:fixed;bottom:120px;left:50%;transform:translateX(-50%);
+      background:var(--surface);border:1px solid var(--border);color:var(--text);
+      padding:10px 20px;border-radius:20px;font-size:0.85rem;font-family:var(--font-body);
+      z-index:9999;white-space:nowrap;box-shadow:0 4px 20px rgba(0,0,0,0.4);
+      transition:opacity 0.3s`;
+    document.body.appendChild(toast);
+  }
+  toast.textContent = msg;
+  toast.style.opacity = '1';
+  setTimeout(() => { toast.style.opacity = '0'; }, 2800);
+}
+
+function updateHeader() {
+  const t = document.getElementById('trip-title');
+  const s = document.getElementById('trip-subtitle');
+  if (t) t.textContent = settings.tripName;
+  if (s) s.textContent = settings.tripSubtitle || '30 ago – 24 sep · 26 días';
+  document.title = settings.tripName;
+
+  // Countdown
+  const tripStart = new Date('2026-08-30');
+  const now = new Date();
+  const diff = Math.ceil((tripStart - now) / (1000 * 60 * 60 * 24));
+  const numEl = document.getElementById('countdown-num');
+  if (numEl) {
+    if (diff > 0) {
+      numEl.textContent = diff;
+      numEl.parentElement.querySelector('.header-countdown-label').textContent = 'días';
+    } else if (diff === 0) {
+      numEl.textContent = '🛫';
+      numEl.parentElement.querySelector('.header-countdown-label').textContent = '¡hoy!';
+    } else {
+      numEl.textContent = '✈️';
+      numEl.parentElement.querySelector('.header-countdown-label').textContent = 'en marcha';
+    }
+  }
+}
+
+function saveTripName() {
+  const name = document.getElementById('new-trip-name').value.trim();
+  const subtitle = document.getElementById('new-trip-subtitle').value.trim();
+  if (!name) return;
+  settings.tripName = name;
+  settings.tripSubtitle = subtitle;
+  saveSettings();
+  updateHeader();
+  renderSettings();
+}
+
+function emptyState() {
+  return { _isBlankTrip:true, days:[], checklist:[], budget:[], transport:[], places:[], users:[], expenses:[], nextId:1 };
+}
+
+function createNewTrip() {
+  showConfirm('🗺️', '¿Crear un viaje nuevo? El viaje actual se guardará en "Mis viajes" y podrás volver cuando quieras.', () => {
+    if (!settings.savedTrips) settings.savedTrips = [];
+    settings.savedTrips.push({
+      name: settings.tripName,
+      subtitle: settings.tripSubtitle,
+      storageKey: STORAGE_KEY,
+      data: JSON.stringify(state),
+    });
+    settings.tripName = 'Nuevo Viaje';
+    settings.tripSubtitle = 'Configurá tu próxima aventura';
+    saveSettings();
+    // Save empty state so loadState() does not fall back to defaultState()
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(emptyState()));
+    location.reload();
+  });
+}
+
+function switchTrip(idx) {
+  const trips = settings.savedTrips || [];
+  const selected = trips[idx];
+  if (!selected) return;
+  showConfirm('✈️', `¿Cambiar a "${selected.name}"? El viaje actual se guardará y podrás volver después.`, () => {
+    if (!settings.savedTrips) settings.savedTrips = [];
+    // Replace the selected trip slot with the CURRENT trip
+    settings.savedTrips[idx] = {
+      name: settings.tripName,
+      subtitle: settings.tripSubtitle,
+      data: JSON.stringify(state),
+    };
+    // Activate the selected trip
+    settings.tripName = selected.name;
+    settings.tripSubtitle = selected.subtitle || '';
+    saveSettings();
+    if (selected.data) localStorage.setItem(STORAGE_KEY, selected.data);
+    location.reload();
+  });
+}
+
+function deleteTrip(idx) {
+  const trips = settings.savedTrips || [];
+  const trip = trips[idx];
+  if (!trip) return;
+  showConfirm('🗑️', `¿Borrar el viaje "${trip.name}"? Esta acción no se puede deshacer.`, () => {
+    settings.savedTrips.splice(idx, 1);
+    saveSettings();
+    renderSettings();
+  });
+}
+
+// ════════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════════
+applyTheme(settings.theme, settings.accent, settings.font, settings.fontSize);
+updateHeader();
+loadCachedRates(); // Load cached exchange rates immediately
+renderItinerary();
+</script>
+
+<script>
+// ── PWA Service Worker Registration ──
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('service-worker.js')
+      .then(reg => console.log('SW registrado:', reg.scope))
+      .catch(err => console.log('SW error:', err));
+  });
+}
+
+// ── PWA Install prompt ──
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  // Show install button if exists
+  const btn = document.getElementById('pwa-install-btn');
+  if (btn) btn.style.display = 'flex';
+});
+window.addEventListener('appinstalled', () => {
+  deferredPrompt = null;
+  const btn = document.getElementById('pwa-install-btn');
+  if (btn) btn.style.display = 'none';
+  showToast('✅ App instalada correctamente');
+});
+function installPWA() {
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(() => { deferredPrompt = null; });
+  }
+}
+</script>
+</body>
+</html>
